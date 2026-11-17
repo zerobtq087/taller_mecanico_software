@@ -204,3 +204,29 @@ Pendientes antes de produccion:
 - Pruebas automatizadas de seguridad y duplicados.
 - Almacenamiento externo de fotos si el volumen crece.
 - Modelo formal `Workshop` para varios talleres.
+
+## Despliegue en Oracle Cloud Ubuntu con Docker
+
+Este despliegue publica solo Nginx en el puerto `80`. MySQL y la API no quedan expuestos a Internet; la interfaz usa `/api` y Nginx la dirige internamente al backend. Las imágenes usadas son multi-arquitectura, por lo que funcionan en instancias Oracle Cloud ARM64 (Ampere) y AMD64.
+
+1. En Oracle Cloud, asigna una IP pública a la VM y agrega una regla de entrada TCP para el puerto `80`. OCI recomienda usar grupos de seguridad de red o listas de seguridad; no abras los puertos `3306` ni `8080`. Revisa la [guía de reglas de seguridad de OCI](https://docs.oracle.com/en-us/iaas/Content/Network/Concepts/securitylists.htm).
+2. Instala Docker Engine y el complemento Compose siguiendo la [guía oficial para Ubuntu](https://docs.docker.com/engine/install/ubuntu/). Docker ofrece paquetes para `arm64` y el complemento se verifica con `docker compose version`.
+3. Clona el repositorio y prepara las variables:
+
+   ```bash
+   git clone https://github.com/zerobtq087/taller_mecanico_software.git
+   cd taller_mecanico_software
+   cp .env.prod.example .env
+   nano .env
+   ```
+
+   Define contraseñas y un `JWT_SECRET` seguro; reemplaza `PUBLIC_IP` en `CORS_ALLOWED_ORIGINS` por la IP pública real. No subas `.env` al repositorio.
+4. Construye e inicia todo con un solo comando:
+
+   ```bash
+   docker compose -f docker-compose.prod.yml up -d --build
+   ```
+
+5. Comprueba el estado con `docker compose -f docker-compose.prod.yml ps` y abre `http://IP_PUBLICA` en el navegador. El esquema y el catálogo SEPOMEX se importan solo en el primer inicio del volumen `mysql_data`; los archivos subidos se conservan en `backend_uploads`.
+
+Si Ubuntu usa UFW, permite únicamente HTTP antes de probar: `sudo ufw allow 80/tcp`. También debe existir la regla de entrada de OCI, porque ambas capas de firewall pueden bloquear el acceso.
