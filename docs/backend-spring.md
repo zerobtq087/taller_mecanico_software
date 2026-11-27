@@ -143,8 +143,9 @@ La consulta muestra los talleres asociados al propietario actual. El modelo `veh
 
 | Fecha | Cambio | Archivos |
 | --- | --- | --- |
-| 2026-11-24 | Sesión JWE en cookie HttpOnly, CSRF, revocación por versión, recuperación con token hasheado, administración de usuarios por rol y órdenes/fallas con portales técnico y cliente. | `SecurityConfig`, `JwtService`, `JwtAuthenticationFilter`, `AuthService`, controladores, facades, entidades y `schema.sql`. |
+| 2026-11-26 | Alineado el tipo de código postal del esquema nuevo de TiDB con las entidades JPA: `VARCHAR(5)` en talleres, clientes y catálogo SEPOMEX. | `database/tidb-cloud-schema.sql`, `Workshop`, `Customer`, `PostalSettlement`. |
 | 2026-11-26 | Preparado para Render y TiDB: puerto externo, cabeceras de proxy, liveness, JDBC configurable, límites de pool y fotos Cloudinary opcionales con límite de 10 MB. | `application.yml`, `Dockerfile`, `HealthController`, `SecurityConfig`, `FileStorageService`, `pom.xml`. |
+| 2026-11-24 | Sesión JWE en cookie HttpOnly, CSRF, revocación por versión, recuperación con token hasheado, administración de usuarios por rol y órdenes/fallas con portales técnico y cliente. | `SecurityConfig`, `JwtService`, `JwtAuthenticationFilter`, `AuthService`, controladores, facades, entidades y `schema.sql`. |
 | 2026-11-08 | Añadidas cabeceras de seguridad para respuestas de API y mensaje público genérico ante errores no controlados. | `SecurityConfig`, `RestExceptionHandler`, `VehicleLookupControllerSecurityTest`. |
 | 2026-11-05 | Documentado el flujo de edición sin VIN, activación/desactivación con motivo y auditoría inmutable de vehículos. | `VehicleController`, `VehicleFacade`, `VehicleService`, `VehicleDtos`, `VehicleAudit`, `VehicleAuditRepository`, `VehicleServiceTest`. |
 | 2026-11-05 | Verificación de usuarios deshabilitados en JWT, respuesta 404 para consulta vehicular inexistente, reducción del DTO del propietario y pruebas de VIN/placas/autorización. | `JwtAuthenticationFilter`, `VehicleNotFoundException`, `RestExceptionHandler`, `VehicleService`, `VehicleDtos`, pruebas de vehículos, JWT y controlador. |
