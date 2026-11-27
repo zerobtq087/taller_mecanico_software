@@ -7,6 +7,7 @@ import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -26,6 +27,7 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
             left join CustomerWorkshop cw on cw.customer = c
             where (:workshopId is null or cw.workshop.id = :workshopId)
             """)
+    @EntityGraph(attributePaths = {"status", "portalUser", "createdBy"})
     Page<Customer> findForAdministration(@Param("workshopId") Long workshopId, Pageable pageable);
 
     @Query("""

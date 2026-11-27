@@ -55,8 +55,8 @@ export const api = {
   createUser(payload) {
     return request('/secretaria/users', { method: 'POST', body: JSON.stringify(payload) })
   },
-  listUsers(administrative = false) {
-    return request(administrative ? '/admin/users' : '/secretaria/users')
+  listUsers(administrative = false, params = {}) {
+    return request(`${administrative ? '/admin/users' : '/secretaria/users'}${toQuery(params)}`)
   },
   updateUserRoles(id, roles) {
     return request(`/admin/users/${id}/roles`, { method: 'PATCH', body: JSON.stringify({ roles }) })

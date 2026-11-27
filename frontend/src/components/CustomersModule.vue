@@ -688,8 +688,8 @@ function openHistory(customer) {
 async function openPortalLink(customer) {
   portalCustomer.value = customer
   portalUserId.value = customer.portalUserId || null
-  const users = await workshopFacade.users.list(false)
-  portalUsers.value = users.filter((user) => user.enabled && user.roles?.includes('CLIENTE'))
+  const users = await workshopFacade.users.list(false, { page: 0, size: 100, sortBy: 'name', direction: 'asc' })
+  portalUsers.value = (users.content || []).filter((user) => user.enabled && user.roles?.includes('CLIENTE'))
   portalDialog.value = true
 }
 
@@ -746,8 +746,8 @@ async function openServiceOrder(vehicle) {
     mechanicUserId: null,
     reportedIssue: '',
   })
-  const users = await workshopFacade.users.list(false)
-  mechanics.value = users.filter((user) => user.enabled && user.roles?.includes('MECANICO'))
+  const users = await workshopFacade.users.list(false, { page: 0, size: 100, sortBy: 'name', direction: 'asc' })
+  mechanics.value = (users.content || []).filter((user) => user.enabled && user.roles?.includes('MECANICO'))
   serviceOrderDialog.value = true
 }
 

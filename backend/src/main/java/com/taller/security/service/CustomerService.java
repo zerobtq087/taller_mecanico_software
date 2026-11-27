@@ -20,7 +20,9 @@ import java.time.LocalDate;
 import java.time.Period;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.PageRequest;
@@ -88,8 +90,29 @@ public class CustomerService {
      */
     @Transactional(readOnly = true)
     public Page<CustomerResponse> listCustomers(Long workshopId, Pageable pageable) {
-        return customerRepository.findForAdministration(workshopId, pageable)
-                .map(customer -> toResponse(customer, false));
+        Page<Customer> customers = customerRepository.findForAdministration(workshopId, pageable);
+        if (customers.isEmpty()) {
+            return customers.map(customer -> toResponse(customer, false));
+        }
+        List<Long> customerIds = customers.getContent().stream().map(Customer::getId).toList();
+        Map<Long, List<WorkshopVisitResponse>> visitsByCustomer = customerWorkshopRepository
+                .findByCustomerIdInOrderByLastVisitAtDesc(customerIds)
+                .stream()
+                .collect(Collectors.groupingBy(
+                        relation -> relation.getCustomer().getId(),
+                        Collectors.mapping(this::toVisitResponse, Collectors.toList())
+                ));
+        Map<Long, Long> vehicleCounts = vehicleRepository.countByCustomerIdIn(customerIds).stream()
+                .collect(Collectors.toMap(
+                        row -> ((Number) row[0]).longValue(),
+                        row -> ((Number) row[1]).longValue()
+                ));
+        return customers.map(customer -> toResponse(
+                customer,
+                false,
+                visitsByCustomer.getOrDefault(customer.getId(), List.of()),
+                vehicleCounts.getOrDefault(customer.getId(), 0L)
+        ));
     }
 
     /**
@@ -181,6 +204,15 @@ public class CustomerService {
                 .stream()
                 .map(this::toVisitResponse)
                 .toList();
+        return toResponse(customer, existingCustomer, visits, vehicleRepository.countByCustomerId(customer.getId()));
+    }
+
+    private CustomerResponse toResponse(
+            Customer customer,
+            boolean existingCustomer,
+            List<WorkshopVisitResponse> visits,
+            long vehicleCount
+    ) {
         StatusCatalog status = customer.getStatus();
         return new CustomerResponse(
                 customer.getId(),
@@ -205,7 +237,7 @@ public class CustomerService {
                 customer.getPhotoPath(),
                 status.getId(),
                 status.getStrValor(),
-                vehicleRepository.countByCustomerId(customer.getId()),
+                vehicleCount,
                 visits,
                 customer.getPortalUser() == null ? null : customer.getPortalUser().getId(),
                 customer.getCreatedBy().getId(),

@@ -7,6 +7,7 @@ import com.taller.security.repository.VehicleMakeRepository;
 import com.taller.security.repository.VehicleModelRepository;
 import com.taller.security.repository.VehicleVersionRepository;
 import java.util.List;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +28,7 @@ public class VehicleCatalogService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = "vehicleMakes", key = "#query == null ? '' : #query.trim().toLowerCase()")
     public List<VehicleMakeResponse> searchMakes(String query) {
         String safeQuery = query == null ? "" : query.trim();
         return vehicleMakeRepository.search(safeQuery).stream()
@@ -36,6 +38,7 @@ public class VehicleCatalogService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = "vehicleModels", key = "(#make == null ? '' : #make.trim().toLowerCase()) + '|' + (#query == null ? '' : #query.trim().toLowerCase())")
     public List<VehicleModelResponse> searchModels(String make, String query) {
         if (make == null || make.isBlank()) {
             throw new IllegalArgumentException("La marca es obligatoria para buscar modelos");
@@ -48,6 +51,7 @@ public class VehicleCatalogService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = "vehicleVersions", key = "(#make == null ? '' : #make.trim().toLowerCase()) + '|' + (#model == null ? '' : #model.trim().toLowerCase()) + '|' + (#query == null ? '' : #query.trim().toLowerCase())")
     public List<VehicleVersionResponse> searchVersions(String make, String model, String query) {
         if (make == null || make.isBlank()) {
             throw new IllegalArgumentException("La marca es obligatoria para buscar versiones");

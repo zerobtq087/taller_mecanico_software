@@ -3,6 +3,7 @@ package com.taller.security.repository;
 import com.taller.security.model.Vehicle;
 import jakarta.persistence.LockModeType;
 import java.util.List;
+import java.util.Collection;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -13,6 +14,9 @@ public interface VehicleRepository extends JpaRepository<Vehicle, Long> {
     List<Vehicle> findByCustomerIdOrderByCreatedAtDesc(Long customerId);
 
     long countByCustomerId(Long customerId);
+
+    @Query("select v.customer.id, count(v.id) from Vehicle v where v.customer.id in :customerIds group by v.customer.id")
+    List<Object[]> countByCustomerIdIn(@Param("customerIds") Collection<Long> customerIds);
 
     Optional<Vehicle> findByIdAndCustomerId(Long id, Long customerId);
 

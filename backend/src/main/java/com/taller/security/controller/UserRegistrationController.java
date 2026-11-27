@@ -15,6 +15,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 
 @RestController
 @RequestMapping("/api/secretaria/users")
@@ -38,8 +42,17 @@ public class UserRegistrationController {
     }
 
     @GetMapping
-    public java.util.List<UserResponse> listUsers(Authentication authentication) {
-        return authFacade.listUsers(authentication);
+    public Page<UserResponse> listUsers(
+            Authentication authentication,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction
+    ) {
+        String safeSort = java.util.Set.of("id", "name", "email", "enabled", "createdAt").contains(sortBy) ? sortBy : "id";
+        Sort sort = Sort.by(safeSort);
+        return authFacade.listUsers(authentication, PageRequest.of(Math.max(0, page), Math.min(Math.max(1, size), 100),
+                "desc".equalsIgnoreCase(direction) ? sort.descending() : sort.ascending()));
     }
 
     @PatchMapping("/{id}")

@@ -52,6 +52,7 @@ Cloudinary Free admite imágenes de hasta 10 MB. La API guarda `secure_url` en `
 | `CLOUDINARY_URL` | `cloudinary://API_KEY:API_SECRET@CLOUD_NAME` |
 | `JPA_DDL_AUTO` | `validate` |
 | `DB_POOL_MAX_SIZE`, `DB_POOL_MIN_IDLE` | `4`, `0` |
+| `DB_CONNECTION_TIMEOUT_MS`, `DB_VALIDATION_TIMEOUT_MS` | `10000`, `3000` |
 
 3. Render suministra `PORT`; la aplicación usa `8080` solo cuando no existe. Configura Health Check Path como `/health` y espera `{"status":"UP"}`. No publiques `DB_URL`, `JWT_SECRET`, contraseñas ni `CLOUDINARY_URL` como variables visibles en Vercel.
 4. Copia la URL HTTPS de Render, por ejemplo `https://taller-api.onrender.com`.
@@ -66,9 +67,8 @@ El Dockerfile limita el heap para dejar margen dentro de los 512 MB del plan Fre
 | Variable | Valor |
 | --- | --- |
 | `VITE_API_URL` | `/api` |
-| `RENDER_BACKEND_ORIGIN` | `https://taller-api.onrender.com` |
 
-3. Despliega. `frontend/vercel.ts` reenvía `/api/**` a Render sin cambiar la URL del navegador y envía cualquier ruta de Vue a `index.html` al recargar. Así la cookie `SameSite=Strict` y el token CSRF siguen asociados al dominio de Vercel.
+3. Despliega. `frontend/vercel.json` reenvía `/api/**` a Render sin cambiar la URL del navegador y envía cualquier ruta de Vue a `index.html` al recargar. Así la cookie `SameSite=Strict` y el token CSRF siguen asociados al dominio de Vercel. No se requiere exponer una URL de API en `VITE_API_URL`: el frontend usa `/api`.
 4. Copia la URL de Vercel y vuelve a Render para actualizar `CORS_ALLOWED_ORIGINS` con esa URL exacta. Redepliega Render después.
 
 ## 6. Verificar fotos de 10 MB

@@ -12,12 +12,15 @@
       Puedes administrar cuentas operativas, pero no asignar ni modificar el rol GERENTE.
     </v-alert>
 
-    <v-data-table
+    <v-data-table-server
+      v-model:items-per-page="table.itemsPerPage"
       :headers="headers"
       :items="users"
+      :items-length="table.totalItems"
       :loading="loading"
       item-value="id"
       class="data-table users-table"
+      @update:options="loadUsers"
     >
       <template #item.roles="{ item }">
         <div class="chip-row">
@@ -40,7 +43,7 @@
           <v-tooltip text="Restablecer contraseña" location="top"><template #activator="{ props }"><v-btn v-bind="props" icon="mdi-lock-reset" size="small" variant="text" color="warning" aria-label="Restablecer contraseña" @click="openPassword(item)" /></template></v-tooltip>
         </div>
       </template>
-    </v-data-table>
+    </v-data-table-server>
 
     <v-dialog v-model="createDialog" max-width="760" aria-label="Formulario de usuario">
       <v-card class="dialog-card dialog-card--form">
@@ -128,13 +131,25 @@ const selectedUser = ref(null)
 const form = reactive(emptyForm())
 const roleForm = reactive({ name: '', email: '', roles: [], enabled: true })
 const passwordForm = reactive({ newPassword: '' })
+const table = reactive({ page: 1, itemsPerPage: 10, sortBy: [], totalItems: 0 })
 
 onMounted(loadUsers)
 
-async function loadUsers() {
+async function loadUsers(options = table) {
+  table.page = options.page || 1
+  table.itemsPerPage = options.itemsPerPage || 10
+  table.sortBy = options.sortBy || []
+  const sort = table.sortBy[0] || {}
   loading.value = true
   try {
-    users.value = await workshopFacade.users.list(props.canAdminUsers)
+    const response = await workshopFacade.users.list(props.canAdminUsers, {
+      page: table.page - 1,
+      size: table.itemsPerPage,
+      sortBy: sort.key || 'id',
+      direction: sort.order || 'asc',
+    })
+    users.value = response.content || []
+    table.totalItems = response.totalElements || 0
   } finally {
     loading.value = false
   }

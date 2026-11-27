@@ -22,8 +22,8 @@ export const workshopFacade = {
     create(payload) {
       return api.createUser(payload)
     },
-    list(administrative) {
-      return api.listUsers(administrative)
+    list(administrative, params) {
+      return api.listUsers(administrative, params)
     },
     updateRoles(id, roles) {
       return api.updateUserRoles(id, roles)

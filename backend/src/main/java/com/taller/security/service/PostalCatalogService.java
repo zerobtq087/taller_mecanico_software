@@ -6,6 +6,7 @@ import com.taller.security.dto.PostalCatalogDtos.SettlementOption;
 import com.taller.security.model.PostalSettlement;
 import com.taller.security.repository.PostalSettlementRepository;
 import java.util.List;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +22,7 @@ public class PostalCatalogService {
      * Busca un codigo postal en el catalogo local SEPOMEX sin depender de internet.
      */
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = "postalByCode", key = "#postalCode.trim()")
     public PostalCodeLookupResponse lookupPostalCode(String postalCode) {
         String normalizedPostalCode = normalizePostalCode(postalCode);
         List<PostalSettlement> settlements = postalSettlementRepository

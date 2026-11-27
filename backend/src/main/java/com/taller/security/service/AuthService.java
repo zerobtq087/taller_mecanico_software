@@ -12,7 +12,6 @@ import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.EnumSet;
-import java.util.List;
 import java.util.Set;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -24,6 +23,8 @@ import org.springframework.stereotype.Service;
 import com.taller.security.dto.UserDtos.AdminPasswordResetRequest;
 import com.taller.security.dto.UserDtos.UpdateUserRequest;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 @Service
 public class AuthService {
@@ -84,14 +85,11 @@ public class AuthService {
     }
 
     @Transactional(readOnly = true)
-    public List<UserResponse> listUsers(Authentication actor) {
+    public Page<UserResponse> listUsers(Authentication actor, Pageable pageable) {
         boolean isManager = actor.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
                 .anyMatch("ROLE_GERENTE"::equals);
-        return userRepository.findAll().stream()
-                .filter(user -> isManager || !user.getRoles().contains(Role.GERENTE))
-                .map(this::toResponse)
-                .toList();
+        return userRepository.findVisibleForAdministration(isManager, pageable).map(this::toResponse);
     }
 
     @Transactional

@@ -5,6 +5,8 @@ import com.taller.security.dto.StatusDtos.StatusResponse;
 import com.taller.security.model.StatusCatalog;
 import com.taller.security.repository.StatusCatalogRepository;
 import java.util.List;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,11 +23,13 @@ public class StatusCatalogService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = "statusCatalog")
     public List<StatusResponse> listStatuses() {
         return statusCatalogRepository.findAll().stream().map(this::toResponse).toList();
     }
 
     @Transactional
+    @CacheEvict(cacheNames = "statusCatalog", allEntries = true)
     public StatusResponse createStatus(StatusRequest request) {
         String value = normalizeValue(request.strValor());
         if (statusCatalogRepository.existsByStrValor(value)) {
@@ -38,6 +42,7 @@ public class StatusCatalogService {
     }
 
     @Transactional
+    @CacheEvict(cacheNames = "statusCatalog", allEntries = true)
     public StatusResponse updateStatus(Long id, StatusRequest request) {
         StatusCatalog status = statusCatalogRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Estatus no encontrado"));
@@ -53,6 +58,7 @@ public class StatusCatalogService {
     }
 
     @Transactional
+    @CacheEvict(cacheNames = "statusCatalog", allEntries = true)
     public StatusResponse cancelStatus(Long id) {
         StatusCatalog status = statusCatalogRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Estatus no encontrado"));

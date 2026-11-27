@@ -104,7 +104,7 @@ SweetAlert2 confirma altas, transferencias, cambios de estatus y errores de form
 
 ## 11. Seguridad
 
-La sesión se transporta en cookie `HttpOnly`; `localStorage` solo conserva la preferencia `taller-theme` y datos visuales mínimos del usuario, no el token. `api.js` obtiene y envía el token CSRF para mutaciones. Las opciones se ocultan según el rol, pero la autorización real se valida en el backend. No hay contraseñas almacenadas en el frontend.
+La sesión se transporta en cookie `HttpOnly`; `localStorage` solo conserva la preferencia `taller-theme` y datos visuales mínimos del usuario, no el token. `api.js` obtiene y envía el token CSRF para mutaciones. La cookie CSRF permanece legible por JavaScript de forma intencional y se limita con `SameSite=Strict`; la sesión no es legible por la vista. Las opciones se ocultan según el rol, pero la autorización real se valida en el backend. No hay contraseñas almacenadas en el frontend.
 
 ## 12. Pendientes y limitaciones
 
@@ -124,6 +124,8 @@ Las tablas ahora distinguen cabecera, filas alternadas y estado hover. Las accio
 | --- | --- | --- |
 | 2026-11-24 | Eliminado el token de `localStorage`; consumo por cookie HttpOnly y CSRF. Añadidas administración de cuentas por secretaria/gerencia, vínculo de cuenta cliente, orden de servicio y portales técnico/cliente. | `App.vue`, `api.js`, `workshopFacade.js`, `UsersModule.vue`, `CustomersModule.vue`, `TechnicianModule.vue`, `ClientPortalModule.vue`. |
 | 2026-11-26 | Límite de fotos actualizado a 10 MB y preparación de Vercel con proxy `/api` y fallback SPA. | `CustomersModule.vue`, `WorkshopsModule.vue`, `vercel.ts`. |
+| 2026-11-27 | Configuradas cabeceras de seguridad y caché para Vercel: CSP compatible con Vuetify/MDI/Cloudinary, anti-clickjacking, `nosniff`, referrer privado y cache inmutable solo para assets con hash. | `vercel.json`. |
+| 2026-11-27 | La tabla de usuarios solicita páginas al backend; los selectores de cuentas solicitan como máximo 100 opciones ordenadas por nombre. | `UsersModule.vue`, `CustomersModule.vue`, `workshopFacade.js`, `api.js`. |
 | 2026-11-05 | Corregido el contraste del nombre y correo de clientes dentro de la tabla en modo claro. | `style.css`. |
 | 2026-11-05 | Corregida la nomenclatura del selector para indicar el tema activo y reforzado el contraste de texto e iconos azules del modo claro. | `App.vue`, `style.css`. |
 | 2026-11-05 | Acciones de vehículos fijadas a una sola fila y corrección del tema de diálogos teletransportados por Vuetify: oscuro negro/morado y claro azul/blanco. | `CustomersModule.vue`, `App.vue`, `style.css`. |

@@ -6,8 +6,9 @@ import com.taller.security.model.Role;
 import com.taller.security.service.AuthService;
 import com.taller.security.dto.UserDtos.AdminPasswordResetRequest;
 import com.taller.security.dto.UserDtos.UpdateUserRequest;
-import java.util.List;
 import java.util.Set;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 
@@ -36,8 +37,8 @@ public class AuthFacade {
     /**
      * Lista usuarios para administracion sin exponer el repository a la capa REST.
      */
-    public List<UserResponse> listUsers(Authentication actor) {
-        return authService.listUsers(actor);
+    public Page<UserResponse> listUsers(Authentication actor, Pageable pageable) {
+        return authService.listUsers(actor, pageable);
     }
 
     /**
