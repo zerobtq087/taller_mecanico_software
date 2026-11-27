@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Despliegue gratuito del Taller Mecánico",
+    "subtitle": "Vercel, Render, TiDB Cloud y Cloudinary con cookies Strict y CSRF",
+    "output": ".archify/architecture-cloud-deployment-20261126-212151/cloud-deployment.html",
+    "quality_profile": "showcase",
+    "engineering_profile": "deployment-ownership",
+    "repository": {
+      "url": "https://github.com/zerobtq087/taller_mecanico_software.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "006d735d22e54d860c1679bf56183338ef50bd55"
+    }
+  },
+  "components": [
+    {
+      "id": "browser",
+      "type": "external",
+      "label": "Navegador",
+      "sublabel": "Vue 3 / usuario",
+      "pos": [40, 330],
+      "size": [130, 62],
+      "sources": [{ "path": "frontend/src/services/api.js", "line": 1, "end_line": 27, "label": "cliente API" }]
+    },
+    {
+      "id": "vercel",
+      "type": "frontend",
+      "label": "Vercel",
+      "sublabel": "SPA estática + rewrite /api",
+      "tag": "Proveedor: Vercel",
+      "pos": [280, 330],
+      "size": [158, 66],
+      "sources": [{ "path": "frontend/vercel.ts", "line": 1, "end_line": 19, "label": "rewrites SPA" }]
+    },
+    {
+      "id": "render",
+      "type": "backend",
+      "label": "Render",
+      "sublabel": "Spring Boot Docker / PORT",
+      "tag": "Proveedor: Render",
+      "pos": [570, 330],
+      "size": [164, 66],
+      "sources": [
+        { "path": "render.yaml", "line": 1, "end_line": 17, "label": "servicio free" },
+        { "path": "backend/src/main/resources/application.yml", "line": 1, "end_line": 27, "label": "puerto y pool" },
+        { "path": "backend/Dockerfile", "line": 13, "end_line": 30, "label": "runtime Java" }
+      ]
+    },
+    {
+      "id": "tidb",
+      "type": "database",
+      "label": "TiDB Cloud Starter",
+      "sublabel": "MySQL compatible / TLS :4000",
+      "tag": "Proveedor: TiDB Cloud",
+      "pos": [850, 220],
+      "size": [172, 66],
+      "sources": [
+        { "path": "database/import-tidb-cloud.sh", "line": 4, "end_line": 25, "label": "importador TLS" },
+        { "path": "database/tidb-cloud-schema.sql", "line": 1, "end_line": 40, "label": "esquema final" }
+      ]
+    },
+    {
+      "id": "cloudinary",
+      "type": "cloud",
+      "label": "Cloudinary",
+      "sublabel": "foto HTTPS / máximo 10 MB",
+      "tag": "Proveedor: Cloudinary",
+      "pos": [850, 440],
+      "size": [172, 66],
+      "sources": [
+        { "path": "backend/src/main/java/com/taller/security/service/FileStorageService.java", "line": 55, "end_line": 105, "label": "carga opcional" },
+        { "path": "backend/src/main/resources/application.yml", "line": 51, "end_line": 53, "label": "CLOUDINARY_URL" }
+      ]
+    },
+    {
+      "id": "health",
+      "type": "security",
+      "label": "Liveness público",
+      "sublabel": "GET /health → UP",
+      "tag": "Operación: Taller Mecánico",
+      "pos": [570, 525],
+      "size": [164, 58],
+      "sources": [
+        { "path": "backend/src/main/java/com/taller/security/controller/HealthController.java", "line": 9, "end_line": 18, "label": "endpoint liveness" },
+        { "path": "backend/src/main/java/com/taller/security/config/SecurityConfig.java", "line": 48, "end_line": 83, "label": "acceso público" }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Servicios administrados en Internet",
+      "wraps": ["vercel", "render", "tidb", "cloudinary", "health"],
+      "pad": 26
+    },
+    {
+      "kind": "security-group",
+      "label": "Datos privados con TLS",
+      "wraps": ["tidb"],
+      "pad": 12
+    }
+  ],
+  "connections": [
+    { "from": "browser", "to": "vercel", "label": "HTTPS / misma URL", "variant": "emphasis" },
+    { "from": "vercel", "to": "render", "label": "rewrite HTTPS /api", "variant": "security" },
+    { "from": "render", "to": "tidb", "label": "JDBC TLS :4000", "variant": "security" },
+    { "from": "render", "to": "cloudinary", "label": "carga HTTPS si CLOUDINARY_URL", "variant": "emphasis" },
+    { "from": "render", "to": "health", "label": "sondeo /health", "variant": "dashed", "route": "straight" }
+  ],
+  "cards": [
+    {
+      "dot": "violet",
+      "title": "Sesión y proxy",
+      "items": [
+        "El navegador usa /api y Vercel conserva su URL visible.",
+        "La cookie HttpOnly SameSite=Strict y CSRF siguen en el mismo sitio.",
+        "Render recibe encabezados reenviados y fuerza cookie Secure en producción."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Datos y fotos",
+      "items": [
+        "TiDB recibe solo datos relacionales, catálogo postal y catálogo vehicular.",
+        "Cloudinary entrega una URL HTTPS; no se guarda el archivo en TiDB.",
+        "Sin CLOUDINARY_URL, desarrollo local conserva UPLOAD_DIR y el volumen Docker."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Operación",
+      "items": [
+        "Render usa pool de cuatro conexiones y heap acotado para 512 MB.",
+        "El importador TiDB no contiene procedimientos almacenados.",
+        "Validar una foto de 9–10 MB tras publicar: Vercel no garantiza ese cuerpo para rewrites."
+      ]
+    }
+  ]
+}

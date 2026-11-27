@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "186bfd7c-545f-47f2-9263-cd6f89ed6367",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/home/david/Documentos/ChatGPT/taller/.archify/architecture-cloud-deployment-20261126-212151/candidate.json",
+  "output": "/home/david/Documentos/ChatGPT/taller/.archify/architecture-cloud-deployment-20261126-212151/cloud-deployment.html",
+  "specification": {
+    "sha256": "d76ca8dc70563dfd0bf498f7f635c998ce6e48f3b4398e2979f2753a69cadda9",
+    "bytes": 5236
+  },
+  "artifact": {
+    "sha256": "050baf895f8d75fdc6377c9470fc1878267a95b6c92461413500337f455097f8",
+    "bytes": 760638
+  }
+}
