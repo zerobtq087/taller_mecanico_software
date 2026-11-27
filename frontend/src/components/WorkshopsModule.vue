@@ -42,7 +42,7 @@
               <v-btn color="secondary" variant="tonal" prepend-icon="mdi-camera-plus" @click="photoInput?.click()">
                 Subir foto
               </v-btn>
-              <span>Maximo 15 MB, solo imagenes. Se guarda en disco/volumen.</span>
+              <span>Máximo 10 MB, solo imágenes.</span>
               <img v-if="preview" :src="preview" alt="Vista previa del taller" />
             </div>
 
@@ -66,7 +66,7 @@ defineProps({
   canManage: { type: Boolean, default: false },
 })
 
-const maxPhotoBytes = 15 * 1024 * 1024
+const maxPhotoBytes = 10 * 1024 * 1024
 const rfcRegex = /^([A-ZÑ&]{3,4})\d{6}[A-Z0-9]{3}$/
 
 const workshops = ref([])
@@ -129,7 +129,7 @@ function handlePhoto(event) {
     return
   }
   if (file.size > maxPhotoBytes) {
-    Swal.fire('Archivo demasiado grande', 'La foto no debe superar 15 MB.', 'error')
+    Swal.fire('Archivo demasiado grande', 'La foto no debe superar 10 MB.', 'error')
     event.target.value = ''
     return
   }

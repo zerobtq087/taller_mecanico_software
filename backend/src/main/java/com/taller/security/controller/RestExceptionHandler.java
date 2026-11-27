@@ -78,7 +78,7 @@ public class RestExceptionHandler {
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<Map<String, String>> maxUpload(MaxUploadSizeExceededException exception) {
-        return ResponseEntity.badRequest().body(Map.of("error", "La foto del taller no debe superar 15 MB."));
+        return ResponseEntity.badRequest().body(Map.of("error", "La foto no debe superar 10 MB."));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

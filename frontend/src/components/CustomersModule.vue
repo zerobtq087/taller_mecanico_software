@@ -499,7 +499,7 @@ const curpRegex = /^[A-Z][AEIOUX][A-Z]{2}\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01
 const rfcRegex = /^([A-ZÑ&]{3,4})\d{6}[A-Z0-9]{3}$/
 const vinRegex = /^[A-HJ-NPR-Z0-9]{17}$/
 const plateRegex = /^[A-Z0-9-]{5,10}$/
-const maxPhotoBytes = 15 * 1024 * 1024
+const maxPhotoBytes = 10 * 1024 * 1024
 
 const headers = [
   { title: 'Cliente', key: 'fullName', sortable: true, width: '190px' },
@@ -1189,7 +1189,7 @@ function handlePhoto(event) {
     return
   }
   if (file.size > maxPhotoBytes) {
-    Swal.fire('Archivo demasiado grande', 'La foto no debe superar 15 MB.', 'error')
+    Swal.fire('Archivo demasiado grande', 'La foto no debe superar 10 MB.', 'error')
     event.target.value = ''
     return
   }

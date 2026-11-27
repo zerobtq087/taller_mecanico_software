@@ -15,6 +15,7 @@ La API REST administra sesiones cifradas, usuarios, clientes, talleres, vehícul
 | Spring Security | Gestionada por Spring Boot |
 | MySQL Connector/J | Gestionado por Spring Boot |
 | JJWT | 0.12.6 |
+| Cloudinary Java SDK (`cloudinary-http5`) | 2.6.0 |
 
 **Fuente:** `backend/pom.xml`.
 
@@ -25,6 +26,8 @@ La API REST administra sesiones cifradas, usuarios, clientes, talleres, vehícul
 3. Ejecutar pruebas: `mvn test`.
 
 La API queda disponible en `http://localhost:8080`. La configuración se obtiene desde variables o archivos locales; no incluir secretos en el repositorio.
+
+En despliegues, `PORT` reemplaza el puerto por defecto. `DB_URL` permite definir una URL JDBC completa con TLS para TiDB; cuando no está presente se conservan `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME` y `DB_PASSWORD` locales. Ver [despliegue.md](despliegue.md).
 
 ## 4. Estructura del proyecto
 
@@ -52,6 +55,7 @@ Flujo: `controller → facade → service → repository → MySQL`. La edición
 | Usuarios | `UserRegistrationController`, `UserController`, `AuthService` | GERENTE administra todas las cuentas; SECRETARIO solo cuentas no gerenciales; los restablecimientos invalidan sesiones anteriores. |
 | Órdenes y fallas | `ServiceOrderController`, `TechnicianOrderController`, `ClientPortalController`, `ServiceOrderService` | GERENTE/SECRETARIO abren y asignan órdenes; MECANICO solo modifica sus órdenes abiertas; CLIENTE solo consulta las vinculadas a su cuenta. |
 | Catálogos | Controladores postal, estatus y vehicular | CP, marcas, modelos, versiones y estatus. |
+| Fotos | `FileStorageService` | Valida imágenes de máximo 10 MB; con `CLOUDINARY_URL` guarda una URL HTTPS de Cloudinary, sin esa variable usa `UPLOAD_DIR` local. |
 
 ## 7. Endpoints
 
@@ -79,6 +83,7 @@ Flujo: `controller → facade → service → repository → MySQL`. La edición
 | GET | `/api/secretaria/vehiculos/consulta?vin=…` o `?plate=…` | GERENTE, SECRETARIO | Consulta exacta; devuelve vehículo, nombre y estatus del propietario actual y talleres asociados. Responde 400 ante parámetros inválidos o ambiguos y 404 si el vehículo no existe. |
 | GET | `/api/catalogos/**` | Autenticado | Consulta catálogos postales y vehiculares. |
 | GET/POST/PUT/DELETE | `/api/admin/estatus/**`, `/api/admin/users/**` | GERENTE | Administra estatus y usuarios. |
+| GET | `/health` | Público | Liveness mínimo para el balanceador; responde `{"status":"UP"}` sin consultar secretos ni datos internos. |
 
 **Fuentes:** controladores en `backend/src/main/java/com/taller/security/controller/`.
 
@@ -101,7 +106,7 @@ Flujo: `controller → facade → service → repository → MySQL`. La edición
 
 ## 9. Seguridad
 
-La sesión es un JWE AES-GCM derivado de `JWT_SECRET`, almacenado en una cookie `HttpOnly` con `SameSite=Strict`; no se entrega al JavaScript. Las mutaciones usan token CSRF emitido por cookie y encabezado. `/api/auth/**` y salud son públicas; el resto requiere autenticación. `SecurityConfig` aplica GERENTE/SECRETARIO a `/api/secretaria/**`, GERENTE a `/api/admin/**`, MECANICO a `/api/tecnico/**` y CLIENTE a `/api/cliente/**`. Las respuestas incluyen CSP restrictiva, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` y HSTS.
+La sesión es un JWE AES-GCM derivado de `JWT_SECRET`, almacenado en una cookie `HttpOnly` con `SameSite=Strict`; no se entrega al JavaScript. Las mutaciones usan token CSRF emitido por cookie y encabezado. `/api/auth/**` y `/health` son públicas; el resto requiere autenticación. `SecurityConfig` aplica GERENTE/SECRETARIO a `/api/secretaria/**`, GERENTE a `/api/admin/**`, MECANICO a `/api/tecnico/**` y CLIENTE a `/api/cliente/**`. Las respuestas incluyen CSP restrictiva, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` y HSTS. `server.forward-headers-strategy=framework` reconoce los encabezados del proxy HTTPS; en producción se configura `AUTH_COOKIE_SECURE=true`.
 
 En cada solicitud, `JwtAuthenticationFilter` descifra la sesión, carga al usuario y compara su versión de sesión. Un usuario deshabilitado o con una sesión antigua después de cambio de contraseña, edición o baja no obtiene autenticación para rutas protegidas.
 
@@ -122,6 +127,7 @@ No se registran tokens ni contraseñas.
 | Vehículo inexistente | 404 | No se encontró un vehículo con el VIN o las placas proporcionadas. |
 | Restricción de base de datos | 400 o 409 | No se pudo guardar o registro duplicado. |
 | Error no controlado | 500 | Ocurrió un error interno del servidor. |
+| Imagen mayor a 10 MB | 400 | La foto no debe superar 10 MB. |
 
 **Fuente:** `RestExceptionHandler.java`.
 
@@ -138,6 +144,7 @@ La consulta muestra los talleres asociados al propietario actual. El modelo `veh
 | Fecha | Cambio | Archivos |
 | --- | --- | --- |
 | 2026-11-24 | Sesión JWE en cookie HttpOnly, CSRF, revocación por versión, recuperación con token hasheado, administración de usuarios por rol y órdenes/fallas con portales técnico y cliente. | `SecurityConfig`, `JwtService`, `JwtAuthenticationFilter`, `AuthService`, controladores, facades, entidades y `schema.sql`. |
+| 2026-11-26 | Preparado para Render y TiDB: puerto externo, cabeceras de proxy, liveness, JDBC configurable, límites de pool y fotos Cloudinary opcionales con límite de 10 MB. | `application.yml`, `Dockerfile`, `HealthController`, `SecurityConfig`, `FileStorageService`, `pom.xml`. |
 | 2026-11-08 | Añadidas cabeceras de seguridad para respuestas de API y mensaje público genérico ante errores no controlados. | `SecurityConfig`, `RestExceptionHandler`, `VehicleLookupControllerSecurityTest`. |
 | 2026-11-05 | Documentado el flujo de edición sin VIN, activación/desactivación con motivo y auditoría inmutable de vehículos. | `VehicleController`, `VehicleFacade`, `VehicleService`, `VehicleDtos`, `VehicleAudit`, `VehicleAuditRepository`, `VehicleServiceTest`. |
 | 2026-11-05 | Verificación de usuarios deshabilitados en JWT, respuesta 404 para consulta vehicular inexistente, reducción del DTO del propietario y pruebas de VIN/placas/autorización. | `JwtAuthenticationFilter`, `VehicleNotFoundException`, `RestExceptionHandler`, `VehicleService`, `VehicleDtos`, pruebas de vehículos, JWT y controlador. |

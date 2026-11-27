@@ -28,6 +28,8 @@ La aplicación Vue ofrece inicio de sesión, recuperación de acceso y un panel 
 
 La interfaz queda en `http://localhost:5173`; usar `yarn preview` para previsualizar la compilación de producción.
 
+En Vercel, `vercel.ts` compila el mismo proyecto y reenvía `/api` a Render. Debe configurarse `VITE_API_URL=/api` y `RENDER_BACKEND_ORIGIN`; ver [despliegue.md](despliegue.md).
+
 ## 4. Estructura del proyecto
 
 | Ruta | Contenido |
@@ -38,6 +40,7 @@ La interfaz queda en `http://localhost:5173`; usar `yarn preview` para previsual
 | `src/services/api.js` | Solicitudes HTTP, JWT y manejo centralizado de errores. |
 | `src/plugins/vuetify.js` | Tema Vuetify. |
 | `src/style.css` | Estilos globales. |
+| `vercel.ts` | Rewrites de `/api` hacia Render y fallback SPA para recargas. |
 
 ## 5. Flujo de datos
 
@@ -91,6 +94,7 @@ Flujo: `componente → workshopFacade → api.js → backend`. `api.js` usa `cre
 | Consulta vehículo | VIN | 17 caracteres; no I, O ni Q. |
 | Consulta vehículo | Placas | 5 a 10 caracteres: letras, números o guion. |
 | Cliente | Datos personales, CURP, RFC, teléfono y CP | Validación previa en `CustomersModule.vue`. |
+| Cliente y taller | Fotografía | Solo imágenes de máximo 10 MB; el mensaje previo evita enviar archivos mayores. |
 | Vehículo | VIN, placas y datos técnicos | En alta valida VIN, placas y datos técnicos; en edición el VIN es de solo lectura y no forma parte del envío. |
 | Cambio de estatus | Motivo | Obligatorio antes de confirmar desactivación o activación; el backend valida la transición. |
 
@@ -119,6 +123,7 @@ Las tablas ahora distinguen cabecera, filas alternadas y estado hover. Las accio
 | Fecha | Cambio | Archivos |
 | --- | --- | --- |
 | 2026-11-24 | Eliminado el token de `localStorage`; consumo por cookie HttpOnly y CSRF. Añadidas administración de cuentas por secretaria/gerencia, vínculo de cuenta cliente, orden de servicio y portales técnico/cliente. | `App.vue`, `api.js`, `workshopFacade.js`, `UsersModule.vue`, `CustomersModule.vue`, `TechnicianModule.vue`, `ClientPortalModule.vue`. |
+| 2026-11-26 | Límite de fotos actualizado a 10 MB y preparación de Vercel con proxy `/api` y fallback SPA. | `CustomersModule.vue`, `WorkshopsModule.vue`, `vercel.ts`. |
 | 2026-11-05 | Corregido el contraste del nombre y correo de clientes dentro de la tabla en modo claro. | `style.css`. |
 | 2026-11-05 | Corregida la nomenclatura del selector para indicar el tema activo y reforzado el contraste de texto e iconos azules del modo claro. | `App.vue`, `style.css`. |
 | 2026-11-05 | Acciones de vehículos fijadas a una sola fila y corrección del tema de diálogos teletransportados por Vuetify: oscuro negro/morado y claro azul/blanco. | `CustomersModule.vue`, `App.vue`, `style.css`. |

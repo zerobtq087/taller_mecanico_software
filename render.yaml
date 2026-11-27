@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: taller-mecanico-backend
+    runtime: docker
+    plan: free
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: JPA_DDL_AUTO
+        value: validate
+      - key: DB_POOL_MAX_SIZE
+        value: "4"
+      - key: DB_POOL_MIN_IDLE
+        value: "0"
+      - key: AUTH_COOKIE_SECURE
+        value: "true"

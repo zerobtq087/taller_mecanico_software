@@ -1,5 +1,7 @@
 package com.taller.security.service;
 
+import com.cloudinary.Cloudinary;
+import com.cloudinary.utils.ObjectUtils;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -14,12 +16,19 @@ import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class FileStorageService {
-    private static final long MAX_IMAGE_BYTES = 15L * 1024L * 1024L;
+    private static final long MAX_IMAGE_BYTES = 10L * 1024L * 1024L;
     private static final Set<String> ALLOWED_IMAGE_TYPES = Set.of("image/jpeg", "image/png", "image/webp", "image/gif");
     private final Path root;
+    private final Cloudinary cloudinary;
 
-    public FileStorageService(@Value("${app.storage.upload-dir:../storage/uploads}") String uploadDir) {
+    public FileStorageService(
+            @Value("${app.storage.upload-dir:../storage/uploads}") String uploadDir,
+            @Value("${app.storage.cloudinary-url:}") String cloudinaryUrl
+    ) {
         this.root = Path.of(uploadDir).toAbsolutePath().normalize();
+        this.cloudinary = cloudinaryUrl == null || cloudinaryUrl.isBlank()
+                ? null
+                : new Cloudinary(cloudinaryUrl);
     }
 
     public String saveWorkshopPhoto(MultipartFile file) {
@@ -45,6 +54,9 @@ public class FileStorageService {
 
     private String saveImage(MultipartFile file, String folder, String errorMessage) {
         validateImage(file);
+        if (cloudinary != null) {
+            return saveImageInCloudinary(file, folder, errorMessage);
+        }
         try {
             Path targetDir = root.resolve(folder).normalize();
             Files.createDirectories(targetDir);
@@ -60,13 +72,36 @@ public class FileStorageService {
         }
     }
 
+    /**
+     * Sube solo imágenes validadas cuando CLOUDINARY_URL está configurada. La base
+     * de datos recibe la URL HTTPS de entrega, nunca el contenido binario.
+     */
+    private String saveImageInCloudinary(MultipartFile file, String folder, String errorMessage) {
+        try {
+            var result = cloudinary.uploader().upload(file.getBytes(), ObjectUtils.asMap(
+                    "resource_type", "image",
+                    "asset_folder", "taller-mecanico/" + folder,
+                    "use_filename", false,
+                    "unique_filename", true,
+                    "overwrite", false
+            ));
+            Object secureUrl = result.get("secure_url");
+            if (secureUrl == null || secureUrl.toString().isBlank()) {
+                throw new IOException("Cloudinary no devolvió una URL de entrega");
+            }
+            return secureUrl.toString();
+        } catch (IOException | RuntimeException exception) {
+            throw new IllegalArgumentException(errorMessage);
+        }
+    }
+
     private void validateImage(MultipartFile file) {
         String contentType = file.getContentType() == null ? "" : file.getContentType().toLowerCase(Locale.ROOT);
         if (!ALLOWED_IMAGE_TYPES.contains(contentType)) {
             throw new IllegalArgumentException("La foto debe ser una imagen valida");
         }
         if (file.getSize() > MAX_IMAGE_BYTES) {
-            throw new IllegalArgumentException("La foto no debe superar 15 MB");
+            throw new IllegalArgumentException("La foto no debe superar 10 MB");
         }
     }
 

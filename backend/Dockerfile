@@ -14,6 +14,9 @@ FROM eclipse-temurin:21-jre-jammy
 
 WORKDIR /app
 
+# Conserva margen para Metaspace, hilos y el búfer temporal de una foto de 10 MB en Render Free (512 MB).
+ENV JAVA_TOOL_OPTIONS="-XX:InitialRAMPercentage=20.0 -XX:MaxRAMPercentage=55.0 -XX:MaxMetaspaceSize=128m -XX:+UseG1GC"
+
 RUN useradd --system --uid 10001 --create-home appuser \
     && mkdir -p /app/uploads \
     && chown -R appuser:appuser /app

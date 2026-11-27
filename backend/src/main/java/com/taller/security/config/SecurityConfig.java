@@ -53,7 +53,7 @@ public class SecurityConfig {
                                 "/api/auth/login",
                                 "/api/auth/forgot-password",
                                 "/api/auth/reset-password",
-                                "/actuator/health"
+                                "/health"
                         )
                 )
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
@@ -72,7 +72,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(provider)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/**", "/actuator/health").permitAll()
+                        .requestMatchers("/api/auth/**", "/health").permitAll()
                         .requestMatchers("/api/catalogos/**").authenticated()
                         .requestMatchers("/api/talleres/**").authenticated()
                         .requestMatchers("/api/admin/**").hasRole("GERENTE")
