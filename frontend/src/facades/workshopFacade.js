@@ -5,6 +5,9 @@ export const workshopFacade = {
     login(payload) {
       return api.login(payload)
     },
+    logout() {
+      return api.logout()
+    },
     forgotPassword(payload) {
       return api.forgotPassword(payload)
     },
@@ -19,11 +22,17 @@ export const workshopFacade = {
     create(payload) {
       return api.createUser(payload)
     },
-    list() {
-      return api.listUsers()
+    list(administrative) {
+      return api.listUsers(administrative)
     },
     updateRoles(id, roles) {
       return api.updateUserRoles(id, roles)
+    },
+    update(id, payload, administrative) {
+      return api.updateUser(id, payload, administrative)
+    },
+    resetPassword(id, payload, administrative) {
+      return api.resetUserPassword(id, payload, administrative)
     },
   },
   customers: {
@@ -39,11 +48,20 @@ export const workshopFacade = {
     enable(id) {
       return api.enableCustomer(id)
     },
+    linkPortalUser(id, userId) {
+      return api.linkCustomerPortalUser(id, userId)
+    },
     list(params) {
       return api.listCustomers(params)
     },
+    activeTransferCandidates(search) {
+      return api.findActiveTransferCandidates(search)
+    },
     vehicles(customerId) {
       return api.listCustomerVehicles(customerId)
+    },
+    lookupVehicle(params) {
+      return api.lookupVehicle(params)
     },
     createVehicle(customerId, payload) {
       return api.createCustomerVehicle(customerId, payload)
@@ -51,9 +69,29 @@ export const workshopFacade = {
     updateVehicle(customerId, vehicleId, payload) {
       return api.updateCustomerVehicle(customerId, vehicleId, payload)
     },
-    cancelVehicle(customerId, vehicleId) {
-      return api.cancelCustomerVehicle(customerId, vehicleId)
+    deactivateVehicle(customerId, vehicleId, payload) {
+      return api.deactivateCustomerVehicle(customerId, vehicleId, payload)
     },
+    activateVehicle(customerId, vehicleId, payload) {
+      return api.activateCustomerVehicle(customerId, vehicleId, payload)
+    },
+    transferVehicle(customerId, vehicleId, payload) {
+      return api.transferCustomerVehicle(customerId, vehicleId, payload)
+    },
+    vehicleOwnershipHistory(customerId, vehicleId) {
+      return api.listVehicleOwnershipHistory(customerId, vehicleId)
+    },
+    vehicleAuditHistory(customerId, vehicleId) {
+      return api.listVehicleAuditHistory(customerId, vehicleId)
+    },
+  },
+  orders: {
+    create(payload) { return api.createServiceOrder(payload) },
+    technicianList() { return api.listTechnicianOrders() },
+    updateStatus(id, payload) { return api.updateTechnicianOrderStatus(id, payload) },
+    addFault(id, payload) { return api.addTechnicianFault(id, payload) },
+    updateFault(orderId, faultId, payload) { return api.updateTechnicianFault(orderId, faultId, payload) },
+    clientList() { return api.listClientOrders() },
   },
   statuses: {
     list() {

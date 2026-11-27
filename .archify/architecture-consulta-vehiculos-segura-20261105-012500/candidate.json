@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Consulta vehicular protegida",
+    "subtitle": "VIN o placas, autorización JWT y respuesta mínima del propietario",
+    "output": ".archify/architecture-consulta-vehiculos-segura-20261105-012500/consulta-vehiculos-segura.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "operator", "type": "external", "label": "Gerente o secretario", "sublabel": "Sesión autenticada", "pos": [40, 300], "size": [170, 68] },
+    { "id": "vue", "type": "frontend", "label": "Consulta Vue", "sublabel": "VIN o placas · validación visible", "pos": [300, 300], "size": [190, 68] },
+    { "id": "facade", "type": "frontend", "label": "Workshop facade", "sublabel": "lookupVehicle", "pos": [590, 300], "size": [170, 68] },
+    { "id": "api", "type": "frontend", "label": "Cliente API", "sublabel": "Bearer JWT", "pos": [850, 300], "size": [160, 68] },
+    { "id": "jwt", "type": "security", "label": "Filtro JWT", "sublabel": "Usuario habilitado", "tag": "isEnabled", "pos": [1120, 120], "size": [180, 76] },
+    { "id": "controller", "type": "backend", "label": "Vehicle lookup controller", "sublabel": "GET /consulta · roles", "tag": "GERENTE · SECRETARIO", "pos": [1120, 300], "size": [200, 76] },
+    { "id": "service", "type": "backend", "label": "Vehicle service", "sublabel": "Normaliza y consulta", "pos": [1120, 480], "size": [180, 68] },
+    { "id": "mysql", "type": "database", "label": "MySQL", "sublabel": "vehicles · customers · customer_workshop", "pos": [840, 480], "size": [180, 68] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Interfaz Vue", "wraps": ["vue", "facade", "api"], "pad": 28 },
+    { "kind": "security-group", "label": "API protegida", "wraps": ["jwt", "controller", "service"], "pad": 28 }
+  ],
+  "connections": [
+    { "from": "operator", "to": "vue", "variant": "emphasis" },
+    { "from": "vue", "to": "facade" },
+    { "from": "facade", "to": "api" },
+    { "from": "api", "to": "jwt", "variant": "security" },
+    { "from": "jwt", "to": "controller", "variant": "security" },
+    { "from": "controller", "to": "service" },
+    { "from": "service", "to": "mysql" },
+    { "from": "service", "to": "vue", "variant": "emphasis" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "Control de acceso", "items": ["Solo GERENTE y SECRETARIO alcanzan el controlador.", "El filtro no autentica usuarios deshabilitados aunque presenten un JWT vigente."] },
+    { "dot": "violet", "title": "Respuesta", "items": ["La búsqueda exige exactamente VIN o placas.", "El propietario se limita a nombre completo y estatus; los talleres pertenecen al cliente."] },
+    { "dot": "orange", "title": "Errores", "items": ["Formato inválido o parámetros ambiguos: 400.", "Vehículo inexistente: 404 con un mensaje público."] }
+  ]
+}

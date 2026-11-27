@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "524241b2-18c1-45db-ab35-c4595f1293b2",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/home/david/Documentos/ChatGPT/taller/.archify/architecture-seguridad-operacion-fase04-20261124-120000/candidate.json",
+  "output": "/home/david/Documentos/ChatGPT/taller/.archify/architecture-seguridad-operacion-fase04-20261124-120000/seguridad-operacion-fase04.html",
+  "specification": {
+    "sha256": "b29fbc606e62a3001816eb3e0b4d07c8facd6550d5e916459d287b3ac057a1b6",
+    "bytes": 3576
+  },
+  "artifact": {
+    "sha256": "433c77f1a3d4f2fae03a4b5b55b767f4a866941aabc38f98c9ea8059660ab700",
+    "bytes": 759973
+  }
+}

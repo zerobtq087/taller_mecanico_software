@@ -12,5 +12,7 @@ public interface CustomerWorkshopRepository extends JpaRepository<CustomerWorksh
 
     List<CustomerWorkshop> findByCustomerIdOrderByLastVisitAtDesc(Long customerId);
 
+    List<CustomerWorkshop> findByCustomerIdOrderByWorkshopNameAsc(Long customerId);
+
     void deleteByCustomerIdAndWorkshopIdNotIn(Long customerId, List<Long> workshopIds);
 }

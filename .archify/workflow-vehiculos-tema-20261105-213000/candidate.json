@@ -1,0 +1,117 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Presentación de acciones y modales",
+    "subtitle": "Fila de acciones de vehículos y adaptación de tema",
+    "locale": "es",
+    "translations": {
+      "viewer.search": "Buscar",
+      "viewer.reset": "Restablecer",
+      "viewer.zoomIn": "Acercar",
+      "viewer.zoomOut": "Alejar",
+      "viewer.fit": "Ajustar a pantalla",
+      "viewer.theme": "Cambiar tema",
+      "viewer.export": "Exportar"
+    },
+    "quality_profile": "showcase",
+    "output": ".archify/workflow-vehiculos-tema-20261105-213000/vehiculos-tema.html",
+    "repository": {
+      "url": "https://github.com/zerobtq087/taller_mecanico_software.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "8411581aa7dc76c1e40bdc47558dc14ac8a6a42a"
+    }
+  },
+  "lanes": [
+    { "id": "persona", "label": "Persona usuaria" },
+    { "id": "vista", "label": "Vista de clientes" },
+    { "id": "presentacion", "label": "Presentación visual" }
+  ],
+  "phases": [
+    { "id": "consulta", "label": "Consulta", "fromCol": 0, "toCol": 1 },
+    { "id": "acciones", "label": "Acciones", "fromCol": 2, "toCol": 4, "variant": "emphasis" },
+    { "id": "resultado", "label": "Resultado", "fromCol": 5, "toCol": 5, "variant": "dashed" }
+  ],
+  "mainPath": ["usuario", "vehiculos", "acciones-fila", "modal", "resultado"],
+  "semanticChecks": {
+    "allowedRoots": ["usuario"],
+    "allowedTerminals": ["resultado"],
+    "requiredPaths": [
+      { "from": "usuario", "to": "resultado" }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "usuario",
+      "lane": "persona",
+      "col": 0,
+      "type": "external",
+      "label": "Usuario",
+      "sublabel": "abre vehículos",
+      "width": 138
+    },
+    {
+      "id": "vehiculos",
+      "lane": "vista",
+      "col": 1,
+      "type": "frontend",
+      "label": "Tabla de vehículos",
+      "sublabel": "consulta unidades",
+      "width": 150,
+      "sources": [
+        { "path": "frontend/src/App.vue", "line": 145, "end_line": 175, "label": "contenedor de vistas" }
+      ]
+    },
+    {
+      "id": "acciones-fila",
+      "lane": "vista",
+      "col": 3,
+      "type": "frontend",
+      "label": "Acciones en fila",
+      "sublabel": "sin salto de renglón",
+      "width": 154,
+      "sources": [
+        { "path": "frontend/src/main.js", "line": 1, "end_line": 8, "label": "carga del frontend" }
+      ]
+    },
+    {
+      "id": "modal",
+      "lane": "presentacion",
+      "col": 4,
+      "type": "frontend",
+      "label": "Modal Vuetify",
+      "sublabel": "recibe el tema activo",
+      "width": 154,
+      "sources": [
+        { "path": "frontend/src/plugins/vuetify.js", "line": 7, "end_line": 33, "label": "tema de componentes" }
+      ]
+    },
+    {
+      "id": "resultado",
+      "lane": "persona",
+      "col": 5,
+      "type": "frontend",
+      "label": "Interfaz coherente",
+      "sublabel": "oscuro o azul/blanco",
+      "width": 158
+    }
+  ],
+  "edges": [
+    { "id": "abre", "from": "usuario", "to": "vehiculos", "label": "consulta", "variant": "default" },
+    { "id": "muestra", "from": "vehiculos", "to": "acciones-fila", "label": "muestra", "variant": "emphasis" },
+    { "id": "actua", "from": "acciones-fila", "to": "modal", "label": "abre", "variant": "default" },
+    { "id": "presenta", "from": "modal", "to": "resultado", "label": "adapta", "variant": "emphasis" }
+  ],
+  "cards": [
+    {
+      "dot": "violet",
+      "title": "Reglas visuales",
+      "items": [
+        "Desactivar permanece junto a las demás acciones",
+        "La tabla desplaza horizontalmente si es necesario",
+        "Los modales comparten el tema de la aplicación"
+      ]
+    }
+  ]
+}

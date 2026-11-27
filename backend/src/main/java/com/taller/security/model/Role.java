@@ -4,5 +4,6 @@ public enum Role {
     GERENTE,
     SECRETARIO,
     AUXILIAR,
-    MECANICO
+    MECANICO,
+    CLIENTE
 }

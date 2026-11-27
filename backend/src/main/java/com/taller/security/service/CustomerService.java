@@ -3,6 +3,8 @@ package com.taller.security.service;
 import com.taller.security.dto.CustomerDtos.CustomerRequest;
 import com.taller.security.dto.CustomerDtos.CustomerResponse;
 import com.taller.security.dto.CustomerDtos.CustomerUpdateRequest;
+import com.taller.security.dto.CustomerDtos.LinkPortalUserRequest;
+import com.taller.security.dto.CustomerDtos.CustomerOptionResponse;
 import com.taller.security.dto.CustomerDtos.WorkshopVisitResponse;
 import com.taller.security.model.Customer;
 import com.taller.security.model.StatusCatalog;
@@ -21,6 +23,7 @@ import java.util.List;
 import java.util.Set;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -90,6 +93,17 @@ public class CustomerService {
     }
 
     /**
+     * Devuelve opciones minimas de clientes activos para transferir la titularidad de un vehiculo.
+     */
+    @Transactional(readOnly = true)
+    public List<CustomerOptionResponse> findActiveTransferCandidates(String search) {
+        String normalizedSearch = search == null ? "" : normalizeText(search);
+        return customerRepository.findActiveForVehicleTransfer(normalizedSearch, PageRequest.of(0, 20)).stream()
+                .map(customer -> new CustomerOptionResponse(customer.getId(), buildFullName(customer)))
+                .toList();
+    }
+
+    /**
      * Edita los datos maestros del cliente y sincroniza los talleres asociados.
      */
     @Transactional
@@ -141,6 +155,23 @@ public class CustomerService {
         return toResponse(customer, false);
     }
 
+    /** Vincula una cuenta con rol CLIENTE para que solo consulte su propio expediente. */
+    @Transactional
+    public CustomerResponse linkPortalUser(Long id, LinkPortalUserRequest request) {
+        Customer customer = customerRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Cliente no encontrado"));
+        User portalUser = userRepository.findById(request.userId())
+                .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
+        if (!portalUser.getRoles().contains(com.taller.security.model.Role.CLIENTE)) {
+            throw new IllegalArgumentException("El usuario seleccionado debe tener rol CLIENTE");
+        }
+        customerRepository.findByPortalUserEmail(portalUser.getEmail())
+                .filter(other -> !other.getId().equals(customer.getId()))
+                .ifPresent(other -> { throw new IllegalArgumentException("La cuenta ya esta vinculada a otro cliente"); });
+        customer.setPortalUser(portalUser);
+        return toResponse(customer, false);
+    }
+
     /**
      * Convierte la entidad JPA en DTO de salida incluyendo historial por taller.
      */
@@ -176,6 +207,7 @@ public class CustomerService {
                 status.getStrValor(),
                 vehicleRepository.countByCustomerId(customer.getId()),
                 visits,
+                customer.getPortalUser() == null ? null : customer.getPortalUser().getId(),
                 customer.getCreatedBy().getId(),
                 customer.getCreatedAt(),
                 existingCustomer

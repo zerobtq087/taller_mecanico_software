@@ -1,0 +1,65 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Correcciones del escaneo ZAP",
+    "subtitle": "Separación entre controles propios y artefactos de Vite",
+    "locale": "es",
+    "translations": {
+      "viewer.search": "Buscar",
+      "viewer.reset": "Restablecer",
+      "viewer.zoomIn": "Acercar",
+      "viewer.zoomOut": "Alejar",
+      "viewer.fit": "Ajustar a pantalla",
+      "viewer.theme": "Cambiar tema",
+      "viewer.export": "Exportar"
+    },
+    "quality_profile": "showcase",
+    "output": ".archify/workflow-correcciones-zap-20261108-144500/correcciones-zap.html",
+    "repository": {
+      "url": "https://github.com/zerobtq087/taller_mecanico_software.git",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "8411581aa7dc76c1e40bdc47558dc14ac8a6a42a"
+    }
+  },
+  "lanes": [
+    { "id": "zap", "label": "Escaneo local" },
+    { "id": "analisis", "label": "Clasificación" },
+    { "id": "backend", "label": "API Spring Boot" },
+    { "id": "cliente", "label": "Respuesta HTTP" }
+  ],
+  "phases": [
+    { "id": "reporte", "label": "Reporte", "fromCol": 0, "toCol": 1 },
+    { "id": "decision", "label": "Decisión", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "correccion", "label": "Corrección", "fromCol": 4, "toCol": 5, "variant": "security" }
+  ],
+  "mainPath": ["scan", "clasifica", "seguridad", "respuesta", "cliente"],
+  "semanticChecks": {
+    "allowedRoots": ["scan"],
+    "allowedTerminals": ["cliente", "vite"],
+    "requiredPaths": [
+      { "from": "scan", "to": "cliente" },
+      { "from": "clasifica", "to": "vite" }
+    ]
+  },
+  "nodes": [
+    { "id": "scan", "lane": "zap", "col": 0, "type": "external", "label": "OWASP ZAP", "sublabel": "escaneo localhost:5173", "width": 142 },
+    { "id": "clasifica", "lane": "analisis", "col": 1, "type": "security", "label": "Clasificar alerta", "sublabel": "propia o Vite", "width": 148 },
+    { "id": "vite", "lane": "analisis", "col": 3, "type": "frontend", "label": "Vite desarrollo", "sublabel": "no es producción", "width": 146 },
+    { "id": "seguridad", "lane": "backend", "col": 3, "type": "security", "label": "SecurityConfig", "sublabel": "CSP y cabeceras", "width": 148 },
+    { "id": "respuesta", "lane": "backend", "col": 4, "type": "backend", "label": "Error público", "sublabel": "sin detalles internos", "width": 152 },
+    { "id": "cliente", "lane": "cliente", "col": 5, "type": "external", "label": "Cliente API", "sublabel": "respuesta protegida", "width": 148 }
+  ],
+  "edges": [
+    { "id": "detecta", "from": "scan", "to": "clasifica", "label": "detecta", "variant": "default" },
+    { "id": "aplica", "from": "clasifica", "to": "seguridad", "label": "control propio", "variant": "security" },
+    { "id": "diferencia", "from": "clasifica", "to": "vite", "label": "artefacto local", "variant": "dashed", "role": "branch" },
+    { "id": "protege", "from": "seguridad", "to": "respuesta", "label": "protege", "variant": "emphasis" },
+    { "id": "entrega", "from": "respuesta", "to": "cliente", "label": "entrega", "variant": "default" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Controles aplicados", "items": ["CSP con frame-ancestors 'none'", "X-Frame-Options: DENY", "X-Content-Type-Options: nosniff", "Referrer-Policy: no-referrer"] },
+    { "dot": "amber", "title": "Límite de la revisión", "items": ["ZAP analizó Vite en desarrollo", "Revalidar el build publicado con el servidor final"] }
+  ]
+}

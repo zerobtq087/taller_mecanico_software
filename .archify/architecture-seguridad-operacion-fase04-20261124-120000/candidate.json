@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Seguridad y operación: fase 04",
+    "subtitle": "Sesiones cifradas, control por roles y órdenes de servicio",
+    "output": ".archify/architecture-seguridad-operacion-fase04-20261124-120000/seguridad-operacion-fase04.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "roles",
+      "type": "external",
+      "label": "Usuarios por rol",
+      "sublabel": "Gerente · Secretaria · Técnico · Cliente",
+      "pos": [20, 260],
+      "size": [160, 66]
+    },
+    {
+      "id": "vue",
+      "type": "frontend",
+      "label": "Vue + Vuetify",
+      "sublabel": "Vistas de usuarios, técnico y cliente",
+      "pos": [320, 260],
+      "size": [170, 66]
+    },
+    {
+      "id": "csrf",
+      "type": "security",
+      "label": "Cookie CSRF",
+      "sublabel": "XSRF-TOKEN + encabezado",
+      "pos": [320, 106],
+      "size": [170, 66]
+    },
+    {
+      "id": "spring-security",
+      "type": "security",
+      "label": "Spring Security",
+      "sublabel": "CSRF, CORS, cabeceras y RBAC",
+      "pos": [650, 260],
+      "size": [170, 66]
+    },
+    {
+      "id": "jwe",
+      "type": "security",
+      "label": "Sesión JWE",
+      "sublabel": "A256GCM en cookie HttpOnly",
+      "pos": [650, 106],
+      "size": [170, 66]
+    },
+    {
+      "id": "operations",
+      "type": "backend",
+      "label": "Operación de taller",
+      "sublabel": "Usuarios, órdenes y fallas",
+      "pos": [940, 260],
+      "size": [165, 66]
+    },
+    {
+      "id": "mysql",
+      "type": "database",
+      "label": "MySQL",
+      "sublabel": "Usuarios, clientes, vehículos y órdenes",
+      "pos": [1170, 260],
+      "size": [165, 66]
+    }
+  ],
+  "boundaries": [
+    { "kind": "security-group", "label": "Límite de autenticación y autorización", "wraps": ["csrf", "spring-security", "jwe"], "pad": 28 },
+    { "kind": "region", "label": "Aplicación Taller Mecánico", "wraps": ["vue", "spring-security", "operations", "mysql"], "pad": 38 }
+  ],
+  "connections": [
+    { "id": "user-vue", "from": "roles", "to": "vue", "label": "usa la vista autorizada", "variant": "emphasis" },
+    { "id": "vue-csrf", "from": "vue", "to": "csrf", "label": "solicitudes mutables", "variant": "security", "fromSide": "top", "toSide": "bottom" },
+    { "id": "vue-security", "from": "vue", "to": "spring-security", "label": "REST con credenciales", "variant": "emphasis" },
+    { "id": "csrf-security", "from": "csrf", "to": "spring-security", "label": "valida token", "variant": "security" },
+    { "id": "security-jwe", "from": "spring-security", "to": "jwe", "label": "autentica sesión", "variant": "security", "fromSide": "top", "toSide": "bottom" },
+    { "id": "security-operations", "from": "spring-security", "to": "operations", "label": "autoriza por rol", "variant": "security" },
+    { "id": "operations-mysql", "from": "operations", "to": "mysql", "label": "JPA / SQL" }
+  ],
+  "cards": [
+    { "dot": "violet", "title": "Roles", "items": ["Gerente administra todas las cuentas", "Secretaria opera cuentas no gerenciales", "Técnico solo atiende sus órdenes", "Cliente consulta su historial vinculado"] },
+    { "dot": "emerald", "title": "Controles", "items": ["El token viaja cifrado en cookie HttpOnly", "CSRF protege operaciones mutables", "Cambiar contraseña o cuenta invalida sesiones previas"] },
+    { "dot": "amber", "title": "Regla operativa", "items": ["Una orden cerrada no admite cambios", "La falla queda vinculada a la orden y técnico asignado"] }
+  ]
+}

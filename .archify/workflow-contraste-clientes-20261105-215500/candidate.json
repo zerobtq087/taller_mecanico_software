@@ -1,0 +1,56 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Contraste en la tabla de clientes",
+    "subtitle": "Adaptación del texto al tema visual activo",
+    "locale": "es",
+    "translations": {
+      "viewer.search": "Buscar",
+      "viewer.reset": "Restablecer",
+      "viewer.zoomIn": "Acercar",
+      "viewer.zoomOut": "Alejar",
+      "viewer.fit": "Ajustar a pantalla",
+      "viewer.theme": "Cambiar tema",
+      "viewer.export": "Exportar"
+    },
+    "quality_profile": "showcase",
+    "output": ".archify/workflow-contraste-clientes-20261105-215500/contraste-clientes.html",
+    "repository": {
+      "url": "https://github.com/zerobtq087/taller_mecanico_software.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "8411581aa7dc76c1e40bdc47558dc14ac8a6a42a"
+    }
+  },
+  "lanes": [
+    { "id": "usuario", "label": "Persona usuaria" },
+    { "id": "vista", "label": "Vista Vue" },
+    { "id": "estilos", "label": "Tema y estilos" }
+  ],
+  "phases": [
+    { "id": "consulta", "label": "Consulta", "fromCol": 0, "toCol": 1 },
+    { "id": "tema", "label": "Tema", "fromCol": 2, "toCol": 4, "variant": "emphasis" },
+    { "id": "resultado", "label": "Lectura", "fromCol": 5, "toCol": 5, "variant": "dashed" }
+  ],
+  "mainPath": ["persona", "tabla", "tema-activo", "contraste", "lectura"],
+  "semanticChecks": {
+    "allowedRoots": ["persona"],
+    "allowedTerminals": ["lectura"],
+    "requiredPaths": [{ "from": "persona", "to": "lectura" }]
+  },
+  "nodes": [
+    { "id": "persona", "lane": "usuario", "col": 0, "type": "external", "label": "Usuario", "sublabel": "consulta clientes", "width": 138 },
+    { "id": "tabla", "lane": "vista", "col": 1, "type": "frontend", "label": "Tabla de clientes", "sublabel": "nombre y correo", "width": 150, "sources": [{ "path": "frontend/src/App.vue", "line": 145, "end_line": 175, "label": "contenedor de vistas" }] },
+    { "id": "tema-activo", "lane": "estilos", "col": 3, "type": "frontend", "label": "Tema activo", "sublabel": "oscuro o claro", "width": 150, "sources": [{ "path": "frontend/src/plugins/vuetify.js", "line": 7, "end_line": 33, "label": "tema Vuetify" }] },
+    { "id": "contraste", "lane": "vista", "col": 4, "type": "frontend", "label": "Contraste de texto", "sublabel": "azul oscuro en claro", "width": 158, "sources": [{ "path": "frontend/src/main.js", "line": 1, "end_line": 8, "label": "carga de estilos" }] },
+    { "id": "lectura", "lane": "usuario", "col": 5, "type": "frontend", "label": "Lectura legible", "sublabel": "datos visibles", "width": 164 }
+  ],
+  "edges": [
+    { "id": "abre", "from": "persona", "to": "tabla", "label": "consulta", "variant": "default" },
+    { "id": "elige", "from": "tabla", "to": "tema-activo", "label": "aplica", "variant": "emphasis" },
+    { "id": "ajusta", "from": "tema-activo", "to": "contraste", "label": "ajusta", "variant": "default" },
+    { "id": "muestra", "from": "contraste", "to": "lectura", "label": "muestra", "variant": "emphasis" }
+  ],
+  "cards": [{ "dot": "cyan", "title": "Regla de contraste", "items": ["Modo oscuro conserva texto claro", "Modo claro usa azul oscuro", "La información del cliente sigue visible"] }]
+}

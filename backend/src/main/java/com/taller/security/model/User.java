@@ -49,6 +49,11 @@ public class User {
 
     private Instant passwordResetExpiresAt;
 
+    @Column(nullable = false)
+    private long sessionVersion;
+
+    private Instant passwordChangedAt;
+
     @Column(nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
@@ -110,6 +115,22 @@ public class User {
 
     public void setPasswordResetExpiresAt(Instant passwordResetExpiresAt) {
         this.passwordResetExpiresAt = passwordResetExpiresAt;
+    }
+
+    public long getSessionVersion() {
+        return sessionVersion;
+    }
+
+    public void incrementSessionVersion() {
+        sessionVersion++;
+    }
+
+    public Instant getPasswordChangedAt() {
+        return passwordChangedAt;
+    }
+
+    public void setPasswordChangedAt(Instant passwordChangedAt) {
+        this.passwordChangedAt = passwordChangedAt;
     }
 
     public Instant getCreatedAt() {

@@ -1,0 +1,386 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "skipped",
+  "type": "architecture",
+  "quality": "showcase",
+  "startedAt": "2026-11-05T07:23:18.885Z",
+  "specification": {
+    "path": "/home/david/Documentos/ChatGPT/taller/.archify/architecture-consulta-vehiculos-segura-20261105-012500/candidate.json",
+    "sha256": "61b4e6556b0967a415d67d324f0d550931934ac244cb083a2e85519df46b481e",
+    "bytes": 2862
+  },
+  "artifact": {
+    "path": "/home/david/Documentos/ChatGPT/taller/.archify/architecture-consulta-vehiculos-segura-20261105-012500/consulta-vehiculos-segura.html",
+    "sha256": "c0a474a0106c411123388317c7ae07f612f777968dab21bd9ccfebe17205315b",
+    "bytes": 758267
+  },
+  "stages": {
+    "validate": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": null,
+      "execution": "embedded-in-deliver",
+      "command": [
+        "/usr/bin/node",
+        "/home/david/.agents/skills/archify/bin/archify.mjs",
+        "deliver",
+        "architecture",
+        "/home/david/Documentos/ChatGPT/taller/.archify/architecture-consulta-vehiculos-segura-20261105-012500/candidate.json",
+        "/home/david/Documentos/ChatGPT/taller/.archify/architecture-consulta-vehiculos-segura-20261105-012500/consulta-vehiculos-segura.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "/home/david/Documentos/ChatGPT/taller",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "validate",
+        "specification": {
+          "sha256": "61b4e6556b0967a415d67d324f0d550931934ac244cb083a2e85519df46b481e",
+          "bytes": 2862
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        }
+      }
+    },
+    "deliver": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 338,
+      "command": [
+        "/usr/bin/node",
+        "/home/david/.agents/skills/archify/bin/archify.mjs",
+        "deliver",
+        "architecture",
+        "/home/david/Documentos/ChatGPT/taller/.archify/architecture-consulta-vehiculos-segura-20261105-012500/candidate.json",
+        "/home/david/Documentos/ChatGPT/taller/.archify/architecture-consulta-vehiculos-segura-20261105-012500/consulta-vehiculos-segura.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "/home/david/Documentos/ChatGPT/taller",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "receiptId": "e299737d-ada1-4de0-9d23-0965e55c91a1",
+        "ok": true,
+        "command": "deliver",
+        "type": "architecture",
+        "input": "/home/david/Documentos/ChatGPT/taller/.archify/architecture-consulta-vehiculos-segura-20261105-012500/candidate.json",
+        "output": "/home/david/Documentos/ChatGPT/taller/.archify/architecture-consulta-vehiculos-segura-20261105-012500/consulta-vehiculos-segura.html",
+        "specification": {
+          "sha256": "61b4e6556b0967a415d67d324f0d550931934ac244cb083a2e85519df46b481e",
+          "bytes": 2862
+        },
+        "artifact": {
+          "sha256": "c0a474a0106c411123388317c7ae07f612f777968dab21bd9ccfebe17205315b",
+          "bytes": 758267
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        },
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      }
+    },
+    "check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 271,
+      "command": [
+        "/usr/bin/node",
+        "/home/david/.agents/skills/archify/bin/archify.mjs",
+        "check",
+        "/home/david/Documentos/ChatGPT/taller/.archify/architecture-consulta-vehiculos-segura-20261105-012500/consulta-vehiculos-segura.html",
+        "--require-provenance"
+      ],
+      "receipt": {
+        "ok": true,
+        "file": "/home/david/Documentos/ChatGPT/taller/.archify/architecture-consulta-vehiculos-segura-20261105-012500/consulta-vehiculos-segura.html",
+        "artifact": {
+          "sha256": "c0a474a0106c411123388317c7ae07f612f777968dab21bd9ccfebe17205315b",
+          "bytes": 758267
+        },
+        "checks": [
+          {
+            "name": "single_svg",
+            "ok": true,
+            "details": [
+              "found 1 <svg> block(s)"
+            ]
+          },
+          {
+            "name": "finite_svg",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "orthogonal_arrows",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "label_route_clearance",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_crossings",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_corridors",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "container_border_runs",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "route_rhythm",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "legend_clearance",
+            "ok": true,
+            "details": []
+          }
+        ],
+        "composition": {
+          "schemaVersion": 1,
+          "profile": "showcase",
+          "status": "pass",
+          "summary": {
+            "errors": 0,
+            "warnings": 0
+          },
+          "metrics": {
+            "properCrossings": 0,
+            "resolvedCrossovers": 0,
+            "ambiguousCorridors": 0,
+            "arrowheadCollisions": 0,
+            "containerBorderRuns": 0,
+            "labelRouteClearanceIssues": 0,
+            "labelCanvasOverflowIssues": 0,
+            "minLabelRouteClearance": null,
+            "desktopReadabilityIssues": 0,
+            "viewportHeightIssues": 0,
+            "minProjectedNodeTextPx": 6.885158501440922,
+            "maxBends": 4,
+            "routesOverSuggestedBends": 1,
+            "maxStretch": 1,
+            "routesOverSuggestedStretch": 0,
+            "minSegmentPx": 24,
+            "minInteriorSegmentPx": 30,
+            "shortSegmentCount": 0,
+            "shortEndpointSegmentCount": 0,
+            "shortInteriorSegmentCount": 0,
+            "microSegmentCount": 0
+          },
+          "suggestedLimits": {
+            "bendsPerRelationship": 2,
+            "stretch": 1.35,
+            "segmentPx": 16,
+            "microSegmentPx": 8
+          },
+          "routeReview": {
+            "crossings": [],
+            "detours": [
+              {
+                "relationship": {
+                  "from": "service",
+                  "to": "vue",
+                  "label": "",
+                  "collectionIndex": 7,
+                  "artifactIndex": 8
+                },
+                "bends": 4,
+                "stretch": 1
+              }
+            ]
+          },
+          "leadingSpace": {
+            "measured": true,
+            "emptyTopPx": 92,
+            "emptyTopRatio": 0.145,
+            "occupiedTop": 92,
+            "viewBoxTop": 0,
+            "canvasHeight": 636,
+            "typicalNodeHeight": 68,
+            "reviewSuggested": false
+          },
+          "desktopReadability": {
+            "budgetBasis": "recognized-declared-wide",
+            "readerContract": "declared-wide-v1",
+            "availableDiagramWidth": 1346,
+            "actualBudgetPx": 1346,
+            "actualReaderWidth": 1376,
+            "desiredReaderWidth": 1418,
+            "viewportCap": 1376,
+            "limit": "viewport-cap",
+            "requestedTargetPx": 7.5,
+            "requestedTargetMet": false,
+            "hardFloorPx": 6,
+            "hardFloorMet": true,
+            "minimumOwner": {
+              "kind": "node",
+              "id": "mysql"
+            },
+            "minimumSourceTextPx": 7.1,
+            "minimumProjectedTextPx": 6.885158501440922,
+            "semanticTextCount": 18
+          },
+          "issues": []
+        },
+        "provenance": "current",
+        "deliveryReceiptId": "e299737d-ada1-4de0-9d23-0965e55c91a1"
+      }
+    },
+    "browser-check": {
+      "status": "skipped",
+      "exitCode": 2,
+      "durationMs": 36,
+      "command": [
+        "/usr/bin/node",
+        "/home/david/.agents/skills/archify/bin/archify.mjs",
+        "browser-check",
+        "/home/david/Documentos/ChatGPT/taller/.archify/architecture-consulta-vehiculos-segura-20261105-012500/consulta-vehiculos-segura.html",
+        "--json",
+        "--require-provenance"
+      ],
+      "execution": "in-process",
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "browser-check",
+        "evidenceKind": "automated-browser",
+        "status": "skipped",
+        "visualReview": "not-requested",
+        "provenance": "current",
+        "deliveryReceiptId": "e299737d-ada1-4de0-9d23-0965e55c91a1",
+        "artifact": {
+          "path": "/home/david/Documentos/ChatGPT/taller/.archify/architecture-consulta-vehiculos-segura-20261105-012500/consulta-vehiculos-segura.html",
+          "sha256": "c0a474a0106c411123388317c7ae07f612f777968dab21bd9ccfebe17205315b",
+          "bytes": 758267
+        },
+        "state": {
+          "detail": "read",
+          "motion": "still"
+        },
+        "chrome": {
+          "status": "unavailable",
+          "executable": null
+        },
+        "diagnostics": [
+          {
+            "code": "viewer/chrome-unavailable",
+            "severity": "warning",
+            "message": "Chrome or Chromium is unavailable. Set ARCHIFY_CHROME to its executable path.",
+            "subject": {
+              "artifact": "/home/david/Documentos/ChatGPT/taller/.archify/architecture-consulta-vehiculos-segura-20261105-012500/consulta-vehiculos-segura.html"
+            },
+            "evidence": {
+              "executable": null
+            },
+            "supportedFixes": [
+              "set ARCHIFY_CHROME to a Chrome or Chromium executable and rerun browser-check"
+            ]
+          }
+        ],
+        "containment": {
+          "status": "skipped",
+          "policy": "fit-or-reader-declared-readable-vertical-scroll",
+          "viewports": []
+        },
+        "themeStates": {
+          "status": "skipped",
+          "viewports": []
+        },
+        "readability": {
+          "status": "skipped",
+          "minimumProjectedNodeTextPx": 6,
+          "viewports": []
+        },
+        "viewerChrome": {
+          "status": "skipped",
+          "viewports": []
+        },
+        "captures": {
+          "status": "not-requested",
+          "screenshots": [],
+          "contactSheet": null
+        },
+        "sidecars": {
+          "receipt": "consulta-vehiculos-segura.browser-check.json",
+          "files": []
+        },
+        "error": "Chrome or Chromium is unavailable. Set ARCHIFY_CHROME to its executable path."
+      }
+    }
+  },
+  "diagnostics": [
+    {
+      "code": "viewer/chrome-unavailable",
+      "severity": "warning",
+      "message": "Chrome or Chromium is unavailable. Set ARCHIFY_CHROME to its executable path.",
+      "subject": {
+        "artifact": "/home/david/Documentos/ChatGPT/taller/.archify/architecture-consulta-vehiculos-segura-20261105-012500/consulta-vehiculos-segura.html"
+      },
+      "evidence": {
+        "executable": null
+      },
+      "supportedFixes": [
+        "set ARCHIFY_CHROME to a Chrome or Chromium executable and rerun browser-check"
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "/home/david/Documentos/ChatGPT/taller/.archify/architecture-consulta-vehiculos-segura-20261105-012500/consulta-vehiculos-segura.finalize.json",
+    "summaryReceipt": "/home/david/Documentos/ChatGPT/taller/.archify/architecture-consulta-vehiculos-segura-20261105-012500/consulta-vehiculos-segura.finalize-summary.json",
+    "browserCheckReceipt": "/home/david/Documentos/ChatGPT/taller/.archify/architecture-consulta-vehiculos-segura-20261105-012500/consulta-vehiculos-segura.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "browser-check",
+  "finishedAt": "2026-11-05T07:23:19.637Z",
+  "durationMs": 752,
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.0.1",
+    "availableVersion": "3.2.0",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.2.0",
+    "severity": "normal",
+    "checkedAt": "2026-11-05T06:16:51.415Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.0.1 → 3.2.0. A previous check at 2026-11-05T06:16:51.415Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.2.0. The installed Skill has not changed; ask to snooze or ignore this reminder.",
+    "eventKey": "archify@sha256:70e210265c59f24dcbdf2a502ff671104b5454e7ee7d3554aecd86bad32384f5"
+  }
+}

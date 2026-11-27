@@ -17,8 +17,19 @@ public final class UserDtos {
     public record CreateUserRequest(
             @NotBlank @Size(max = 120) String name,
             @NotBlank @Email @Size(max = 180) String email,
-            @NotBlank @Size(min = 8, max = 120) String password,
+            @NotBlank @Size(min = 12, max = 120) String password,
             @NotEmpty Set<Role> roles
     ) {
+    }
+
+    public record UpdateUserRequest(
+            @NotBlank @Size(max = 120) String name,
+            @NotBlank @Email @Size(max = 180) String email,
+            @NotEmpty Set<Role> roles,
+            boolean enabled
+    ) {
+    }
+
+    public record AdminPasswordResetRequest(@NotBlank @Size(min = 12, max = 120) String newPassword) {
     }
 }

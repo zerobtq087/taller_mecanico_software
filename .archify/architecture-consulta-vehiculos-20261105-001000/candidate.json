@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Consulta de vehículos por VIN o placas",
+    "subtitle": "Flujo implementado entre la pantalla operativa, la API y MySQL",
+    "output": ".archify/architecture-consulta-vehiculos-20261105-001000/consulta-vehiculos.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "operator",
+      "type": "external",
+      "label": "Gerente o secretario",
+      "sublabel": "Navegador autenticado",
+      "pos": [40, 330],
+      "size": [170, 72]
+    },
+    {
+      "id": "vue_lookup",
+      "type": "frontend",
+      "label": "Consulta vehículos",
+      "sublabel": "VehicleLookupModule.vue",
+      "tag": "VIN o placas",
+      "pos": [360, 330],
+      "size": [185, 78]
+    },
+    {
+      "id": "facade",
+      "type": "frontend",
+      "label": "Workshop facade",
+      "sublabel": "customers.lookupVehicle",
+      "pos": [715, 330],
+      "size": [170, 72]
+    },
+    {
+      "id": "api_client",
+      "type": "frontend",
+      "label": "Cliente API",
+      "sublabel": "JWT Bearer + fetch",
+      "pos": [972, 330],
+      "size": [170, 72]
+    },
+    {
+      "id": "lookup_controller",
+      "type": "backend",
+      "label": "Vehicle lookup controller",
+      "sublabel": "GET /consulta",
+      "tag": "GERENTE · SECRETARIO",
+      "pos": [1245, 330],
+      "size": [190, 78]
+    },
+    {
+      "id": "vehicle_service",
+      "type": "backend",
+      "label": "Vehicle service",
+      "sublabel": "Normaliza y valida la búsqueda",
+      "pos": [1245, 510],
+      "size": [190, 78]
+    },
+    {
+      "id": "repositories",
+      "type": "backend",
+      "label": "Repositorios JPA",
+      "sublabel": "Vehículo y talleres del cliente",
+      "pos": [972, 510],
+      "size": [170, 72]
+    },
+    {
+      "id": "mysql",
+      "type": "database",
+      "label": "MySQL",
+      "sublabel": "vehicles · customers · customer_workshop",
+      "pos": [740, 510],
+      "size": [170, 72]
+    }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Interfaz Vue 3", "wraps": ["vue_lookup", "facade", "api_client"], "pad": 28 },
+    { "kind": "security-group", "label": "API protegida con JWT", "wraps": ["lookup_controller", "vehicle_service", "repositories"], "pad": 28 }
+  ],
+  "connections": [
+    { "id": "open_lookup", "from": "operator", "to": "vue_lookup", "label": "elige Consulta vehículos", "variant": "emphasis" },
+    { "id": "delegate_lookup", "from": "vue_lookup", "to": "facade", "label": "lookupVehicle({ vin | plate })" },
+    { "id": "request_lookup", "from": "facade", "to": "api_client", "label": "delegación" },
+    { "id": "get_lookup", "from": "api_client", "to": "lookup_controller", "label": "GET + Bearer JWT", "variant": "security" },
+    { "id": "validate_lookup", "from": "lookup_controller", "to": "vehicle_service", "label": "vin o plate" },
+    { "id": "query_lookup", "from": "vehicle_service", "to": "repositories", "label": "consulta exacta" },
+    { "id": "read_mysql", "from": "repositories", "to": "mysql", "label": "JPA / SQL" },
+    { "id": "result_ui", "from": "vehicle_service", "to": "vue_lookup", "label": "vehículo + propietario + talleres", "variant": "emphasis" }
+  ],
+  "cards": [
+    {
+      "dot": "violet",
+      "title": "Entrada controlada",
+      "items": ["La vista permite un solo criterio: VIN o placas.", "VIN y placas se normalizan a mayúsculas antes de consultar."]
+    },
+    {
+      "dot": "emerald",
+      "title": "Resultado",
+      "items": ["La respuesta reúne datos del vehículo, propietario actual y talleres asociados al cliente.", "La pantalla muestra validación, éxito o error dentro del módulo."]
+    },
+    {
+      "dot": "rose",
+      "title": "Autorización",
+      "items": ["El controlador exige los roles GERENTE o SECRETARIO.", "El token JWT viaja en el encabezado Authorization."]
+    }
+  ]
+}

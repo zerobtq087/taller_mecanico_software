@@ -1,11 +1,14 @@
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api'
 
-async function request(path, options = {}) {
-  const token = localStorage.getItem('token')
+async function request(path, options = {}, skipCsrf = false) {
   const isFormData = options.body instanceof FormData
+  const method = (options.method || 'GET').toUpperCase()
+  if (!skipCsrf && !['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+    await ensureCsrfToken()
+  }
   const headers = {
     ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(!['GET', 'HEAD', 'OPTIONS'].includes(method) ? csrfHeader() : {}),
     ...options.headers,
   }
 
@@ -14,6 +17,7 @@ async function request(path, options = {}) {
     response = await fetch(`${API_URL}${path}`, {
       ...options,
       headers,
+      credentials: 'include',
     })
   } catch (cause) {
     throw new Error(`No se pudo conectar con el backend en ${API_URL}. Verifica que Spring Boot este activo.`)
@@ -36,6 +40,9 @@ export const api = {
   login(payload) {
     return request('/auth/login', { method: 'POST', body: JSON.stringify(payload) })
   },
+  logout() {
+    return request('/auth/logout', { method: 'POST' })
+  },
   forgotPassword(payload) {
     return request('/auth/forgot-password', { method: 'POST', body: JSON.stringify(payload) })
   },
@@ -48,14 +55,25 @@ export const api = {
   createUser(payload) {
     return request('/secretaria/users', { method: 'POST', body: JSON.stringify(payload) })
   },
-  listUsers() {
-    return request('/admin/users')
+  listUsers(administrative = false) {
+    return request(administrative ? '/admin/users' : '/secretaria/users')
   },
   updateUserRoles(id, roles) {
     return request(`/admin/users/${id}/roles`, { method: 'PATCH', body: JSON.stringify({ roles }) })
   },
+  updateUser(id, payload, administrative = false) {
+    const base = administrative ? '/admin/users' : '/secretaria/users'
+    return request(`${base}/${id}`, { method: 'PATCH', body: JSON.stringify(payload) })
+  },
+  resetUserPassword(id, payload, administrative = false) {
+    const base = administrative ? '/admin/users' : '/secretaria/users'
+    return request(`${base}/${id}/password`, { method: 'PATCH', body: JSON.stringify(payload) })
+  },
   listCustomers(params = {}) {
     return request(`/secretaria/clientes${toQuery(params)}`)
+  },
+  findActiveTransferCandidates(search = '') {
+    return request(`/secretaria/clientes/activos${toQuery({ search })}`)
   },
   createCustomer(payload, photo) {
     return request('/secretaria/clientes', { method: 'POST', body: toJsonPhotoFormData(payload, photo) })
@@ -69,8 +87,32 @@ export const api = {
   enableCustomer(id) {
     return request(`/secretaria/clientes/${id}/habilitar`, { method: 'PATCH' })
   },
+  linkCustomerPortalUser(id, userId) {
+    return request(`/secretaria/clientes/${id}/portal-user`, { method: 'PATCH', body: JSON.stringify({ userId }) })
+  },
+  createServiceOrder(payload) {
+    return request('/secretaria/ordenes', { method: 'POST', body: JSON.stringify(payload) })
+  },
+  listTechnicianOrders() {
+    return request('/tecnico/ordenes')
+  },
+  updateTechnicianOrderStatus(id, payload) {
+    return request(`/tecnico/ordenes/${id}/estatus`, { method: 'PATCH', body: JSON.stringify(payload) })
+  },
+  addTechnicianFault(id, payload) {
+    return request(`/tecnico/ordenes/${id}/fallas`, { method: 'POST', body: JSON.stringify(payload) })
+  },
+  updateTechnicianFault(orderId, faultId, payload) {
+    return request(`/tecnico/ordenes/${orderId}/fallas/${faultId}`, { method: 'PATCH', body: JSON.stringify(payload) })
+  },
+  listClientOrders() {
+    return request('/cliente/ordenes')
+  },
   listCustomerVehicles(customerId) {
     return request(`/secretaria/clientes/${customerId}/vehiculos`)
+  },
+  lookupVehicle(params) {
+    return request(`/secretaria/vehiculos/consulta${toQuery(params)}`)
   },
   createCustomerVehicle(customerId, payload) {
     return request(`/secretaria/clientes/${customerId}/vehiculos`, { method: 'POST', body: JSON.stringify(payload) })
@@ -78,8 +120,20 @@ export const api = {
   updateCustomerVehicle(customerId, vehicleId, payload) {
     return request(`/secretaria/clientes/${customerId}/vehiculos/${vehicleId}`, { method: 'PUT', body: JSON.stringify(payload) })
   },
-  cancelCustomerVehicle(customerId, vehicleId) {
-    return request(`/secretaria/clientes/${customerId}/vehiculos/${vehicleId}`, { method: 'DELETE' })
+  deactivateCustomerVehicle(customerId, vehicleId, payload) {
+    return request(`/secretaria/clientes/${customerId}/vehiculos/${vehicleId}/desactivar`, { method: 'PATCH', body: JSON.stringify(payload) })
+  },
+  activateCustomerVehicle(customerId, vehicleId, payload) {
+    return request(`/secretaria/clientes/${customerId}/vehiculos/${vehicleId}/activar`, { method: 'PATCH', body: JSON.stringify(payload) })
+  },
+  transferCustomerVehicle(customerId, vehicleId, payload) {
+    return request(`/secretaria/clientes/${customerId}/vehiculos/${vehicleId}/transferir`, { method: 'PATCH', body: JSON.stringify(payload) })
+  },
+  listVehicleOwnershipHistory(customerId, vehicleId) {
+    return request(`/secretaria/clientes/${customerId}/vehiculos/${vehicleId}/historial-propietarios`)
+  },
+  listVehicleAuditHistory(customerId, vehicleId) {
+    return request(`/secretaria/clientes/${customerId}/vehiculos/${vehicleId}/historial-auditoria`)
   },
   listStatuses() {
     return request('/admin/estatus')
@@ -126,6 +180,24 @@ export const api = {
   lookupPostalSelection(state, municipality, settlement) {
     return request(`/catalogos/codigos-postales/buscar${toQuery({ state, municipality, settlement })}`)
   },
+}
+
+async function ensureCsrfToken() {
+  if (readCookie('XSRF-TOKEN')) return
+  await request('/auth/csrf', { method: 'GET' }, true)
+}
+
+function csrfHeader() {
+  const token = readCookie('XSRF-TOKEN')
+  return token ? { 'X-XSRF-TOKEN': token } : {}
+}
+
+function readCookie(name) {
+  const prefix = `${encodeURIComponent(name)}=`
+  return document.cookie
+    .split('; ')
+    .find((cookie) => cookie.startsWith(prefix))
+    ?.slice(prefix.length) || ''
 }
 
 function toQuery(params) {

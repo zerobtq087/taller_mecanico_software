@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "3c38da89-aca0-4b66-ab50-105cbfe180a7",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "/home/david/Documentos/ChatGPT/taller/.archify/workflow-vehiculos-tema-20261105-213000/candidate.json",
+  "output": "/home/david/Documentos/ChatGPT/taller/.archify/workflow-vehiculos-tema-20261105-213000/vehiculos-tema.html",
+  "specification": {
+    "sha256": "e22d1349a241bfb8fd8c28450bb37da987f77c0dc3246edd562d9c14ce3ab484",
+    "bytes": 3698
+  },
+  "artifact": {
+    "sha256": "2f0a63b1d20923c486caea2b8406a050b9d55dc346a98747af46e142614a0a92",
+    "bytes": 752081
+  }
+}

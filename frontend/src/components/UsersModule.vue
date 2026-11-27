@@ -9,16 +9,15 @@
     </div>
 
     <v-alert v-if="!canAdminUsers" color="secondary" variant="tonal" density="compact">
-      Tu rol permite crear usuarios, pero la consulta completa y edicion de roles queda reservada para gerencia.
+      Puedes administrar cuentas operativas, pero no asignar ni modificar el rol GERENTE.
     </v-alert>
 
     <v-data-table
-      v-if="canAdminUsers"
       :headers="headers"
       :items="users"
       :loading="loading"
       item-value="id"
-      class="data-table"
+      class="data-table users-table"
     >
       <template #item.roles="{ item }">
         <div class="chip-row">
@@ -36,12 +35,15 @@
         {{ formatDate(item.createdAt) }}
       </template>
       <template #item.actions="{ item }">
-        <v-btn icon="mdi-shield-edit" size="small" variant="text" aria-label="Editar roles" @click="openRoles(item)" />
+        <div class="user-actions">
+          <v-tooltip text="Editar usuario" location="top"><template #activator="{ props }"><v-btn v-bind="props" icon="mdi-account-edit" size="small" variant="text" aria-label="Editar usuario" @click="openRoles(item)" /></template></v-tooltip>
+          <v-tooltip text="Restablecer contraseña" location="top"><template #activator="{ props }"><v-btn v-bind="props" icon="mdi-lock-reset" size="small" variant="text" color="warning" aria-label="Restablecer contraseña" @click="openPassword(item)" /></template></v-tooltip>
+        </div>
       </template>
     </v-data-table>
 
-    <v-dialog v-model="createDialog" max-width="760">
-      <v-card class="dialog-card">
+    <v-dialog v-model="createDialog" max-width="760" aria-label="Formulario de usuario">
+      <v-card class="dialog-card dialog-card--form">
         <v-card-title>Nuevo usuario</v-card-title>
         <v-card-text>
           <v-form class="data-form" @submit.prevent="createUser">
@@ -63,9 +65,9 @@
       </v-card>
     </v-dialog>
 
-    <v-dialog v-model="rolesDialog" max-width="640">
-      <v-card class="dialog-card">
-        <v-card-title>Editar roles</v-card-title>
+    <v-dialog v-model="rolesDialog" max-width="640" aria-label="Edición de roles de usuario">
+      <v-card class="dialog-card dialog-card--form">
+        <v-card-title>Editar usuario</v-card-title>
         <v-card-text>
           <div class="user-detail-grid">
             <span>ID</span><strong>{{ selectedUser?.id }}</strong>
@@ -73,12 +75,22 @@
             <span>Correo</span><strong>{{ selectedUser?.email }}</strong>
             <span>Creado</span><strong>{{ formatDate(selectedUser?.createdAt) }}</strong>
           </div>
-          <v-select v-model="roleForm.roles" class="mt-4" :items="managerRoles" label="Roles" multiple chips />
+          <v-text-field v-model="roleForm.name" class="mt-4" label="Nombre completo" />
+          <v-text-field v-model="roleForm.email" label="Correo" type="email" />
+          <v-select v-model="roleForm.roles" :items="availableRoles" label="Roles" multiple chips />
+          <v-switch v-model="roleForm.enabled" color="success" label="Cuenta activa" inset />
           <div class="dialog-actions mt-4">
             <v-btn variant="text" @click="rolesDialog = false">Cancelar</v-btn>
-            <v-btn color="primary" :loading="saving" @click="saveRoles">Guardar roles</v-btn>
+            <v-btn color="primary" :loading="saving" @click="saveRoles">Guardar usuario</v-btn>
           </div>
         </v-card-text>
+      </v-card>
+    </v-dialog>
+
+    <v-dialog v-model="passwordDialog" max-width="520" aria-label="Restablecer contraseña de usuario">
+      <v-card class="dialog-card dialog-card--form">
+        <v-card-title>Restablecer contraseña</v-card-title>
+        <v-card-text><v-form class="data-form" @submit.prevent="savePassword"><p>{{ selectedUser?.name }}</p><v-text-field v-model="passwordForm.newPassword" label="Nueva contraseña temporal" type="password" /><div class="dialog-actions"><v-btn variant="text" @click="passwordDialog = false">Cancelar</v-btn><v-btn color="primary" type="submit" :loading="saving">Actualizar contraseña</v-btn></div></v-form></v-card-text>
       </v-card>
     </v-dialog>
   </div>
@@ -103,25 +115,26 @@ const headers = [
   { title: '', key: 'actions', sortable: false },
 ]
 
-const managerRoles = ['GERENTE', 'SECRETARIO', 'AUXILIAR', 'MECANICO']
-const availableRoles = computed(() => (props.canAdminUsers ? managerRoles : ['SECRETARIO', 'AUXILIAR', 'MECANICO']))
+const managerRoles = ['GERENTE', 'SECRETARIO', 'AUXILIAR', 'MECANICO', 'CLIENTE']
+const availableRoles = computed(() => (props.canAdminUsers ? managerRoles : ['SECRETARIO', 'AUXILIAR', 'MECANICO', 'CLIENTE']))
 
 const users = ref([])
 const loading = ref(false)
 const saving = ref(false)
 const createDialog = ref(false)
 const rolesDialog = ref(false)
+const passwordDialog = ref(false)
 const selectedUser = ref(null)
 const form = reactive(emptyForm())
-const roleForm = reactive({ roles: [] })
+const roleForm = reactive({ name: '', email: '', roles: [], enabled: true })
+const passwordForm = reactive({ newPassword: '' })
 
 onMounted(loadUsers)
 
 async function loadUsers() {
-  if (!props.canAdminUsers) return
   loading.value = true
   try {
-    users.value = await workshopFacade.users.list()
+    users.value = await workshopFacade.users.list(props.canAdminUsers)
   } finally {
     loading.value = false
   }
@@ -160,20 +173,25 @@ async function createUser() {
 
 function openRoles(user) {
   selectedUser.value = user
+  roleForm.name = user.name
+  roleForm.email = user.email
   roleForm.roles = [...(user.roles || [])]
+  roleForm.enabled = user.enabled
   rolesDialog.value = true
 }
 
 async function saveRoles() {
   try {
+    if (!roleForm.name.trim()) throw new Error('El nombre es obligatorio.')
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(roleForm.email)) throw new Error('El correo no tiene un formato válido.')
     if (!roleForm.roles.length) throw new Error('Selecciona al menos un rol.')
     saving.value = true
-    await workshopFacade.users.updateRoles(selectedUser.value.id, roleForm.roles)
-    await Swal.fire('Roles actualizados', 'Los permisos del usuario fueron actualizados.', 'success')
+    await workshopFacade.users.update(selectedUser.value.id, { ...roleForm, email: roleForm.email.trim().toLowerCase() }, props.canAdminUsers)
+    await Swal.fire('Usuario actualizado', 'Los datos y permisos autorizados fueron actualizados.', 'success')
     rolesDialog.value = false
     await loadUsers()
   } catch (error) {
-    await Swal.fire('No se pudieron actualizar roles', error.message, 'error')
+    await Swal.fire('No se pudo actualizar el usuario', error.message, 'error')
   } finally {
     saving.value = false
   }
@@ -182,8 +200,28 @@ async function saveRoles() {
 function validateUserForm() {
   if (!form.name.trim()) throw new Error('El nombre completo es obligatorio.')
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) throw new Error('El correo del usuario no tiene un formato valido.')
-  if (!form.password || form.password.length < 8) throw new Error('La contrasena temporal debe tener al menos 8 caracteres.')
+  if (!form.password || form.password.length < 12) throw new Error('La contraseña temporal debe tener al menos 12 caracteres.')
   if (!form.roles.length) throw new Error('Selecciona al menos un rol.')
+}
+
+function openPassword(user) {
+  selectedUser.value = user
+  passwordForm.newPassword = ''
+  passwordDialog.value = true
+}
+
+async function savePassword() {
+  try {
+    if (!passwordForm.newPassword || passwordForm.newPassword.length < 12) throw new Error('La contraseña debe tener al menos 12 caracteres.')
+    saving.value = true
+    await workshopFacade.users.resetPassword(selectedUser.value.id, { newPassword: passwordForm.newPassword }, props.canAdminUsers)
+    passwordDialog.value = false
+    await Swal.fire('Contraseña actualizada', 'Las sesiones previas del usuario fueron invalidadas.', 'success')
+  } catch (error) {
+    await Swal.fire('No se pudo restablecer', error.message, 'error')
+  } finally {
+    saving.value = false
+  }
 }
 
 function emptyForm() {

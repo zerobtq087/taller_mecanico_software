@@ -1,0 +1,117 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Tema visual y contraste",
+    "subtitle": "Modo oscuro negro/morado y modo claro azul/blanco",
+    "locale": "es",
+    "translations": {
+      "viewer.search": "Buscar",
+      "viewer.reset": "Restablecer",
+      "viewer.zoomIn": "Acercar",
+      "viewer.zoomOut": "Alejar",
+      "viewer.fit": "Ajustar a pantalla",
+      "viewer.theme": "Cambiar tema",
+      "viewer.export": "Exportar"
+    },
+    "quality_profile": "showcase",
+    "output": ".archify/workflow-tema-visual-20261105-211530/tema-visual.html",
+    "repository": {
+      "url": "https://github.com/zerobtq087/taller_mecanico_software.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "8411581aa7dc76c1e40bdc47558dc14ac8a6a42a"
+    }
+  },
+  "lanes": [
+    { "id": "usuario", "label": "Persona usuaria" },
+    { "id": "vue", "label": "Aplicación Vue" },
+    { "id": "presentacion", "label": "Tema y estilos" }
+  ],
+  "phases": [
+    { "id": "elige", "label": "Elección", "fromCol": 0, "toCol": 1 },
+    { "id": "aplica", "label": "Aplicación", "fromCol": 2, "toCol": 4, "variant": "emphasis" },
+    { "id": "resultado", "label": "Resultado", "fromCol": 5, "toCol": 5, "variant": "dashed" }
+  ],
+  "mainPath": ["persona", "selector", "vuetify", "estilos", "interfaz"],
+  "semanticChecks": {
+    "allowedRoots": ["persona"],
+    "allowedTerminals": ["interfaz"],
+    "requiredPaths": [
+      { "from": "persona", "to": "interfaz" }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "persona",
+      "lane": "usuario",
+      "col": 0,
+      "type": "external",
+      "label": "Usuario",
+      "sublabel": "elige el modo",
+      "width": 138
+    },
+    {
+      "id": "selector",
+      "lane": "vue",
+      "col": 1,
+      "type": "frontend",
+      "label": "Selector de tema",
+      "sublabel": "botón accesible",
+      "width": 148,
+      "sources": [
+        { "path": "frontend/src/App.vue", "line": 85, "end_line": 177, "label": "barra superior" }
+      ]
+    },
+    {
+      "id": "vuetify",
+      "lane": "presentacion",
+      "col": 3,
+      "type": "frontend",
+      "label": "Tema Vuetify",
+      "sublabel": "oscuro o claro",
+      "width": 148,
+      "sources": [
+        { "path": "frontend/src/plugins/vuetify.js", "line": 7, "end_line": 33, "label": "configuración de tema" }
+      ]
+    },
+    {
+      "id": "estilos",
+      "lane": "vue",
+      "col": 4,
+      "type": "frontend",
+      "label": "Estilos globales",
+      "sublabel": "paleta y contraste",
+      "width": 148,
+      "sources": [
+        { "path": "frontend/src/main.js", "line": 1, "end_line": 8, "label": "carga de estilos" }
+      ]
+    },
+    {
+      "id": "interfaz",
+      "lane": "usuario",
+      "col": 5,
+      "type": "frontend",
+      "label": "Interfaz visible",
+      "sublabel": "azul y blanco o oscura",
+      "width": 158
+    }
+  ],
+  "edges": [
+    { "id": "selecciona", "from": "persona", "to": "selector", "label": "cambia", "variant": "emphasis" },
+    { "id": "alterna", "from": "selector", "to": "vuetify", "label": "alterna", "variant": "default" },
+    { "id": "combina", "from": "vuetify", "to": "estilos", "label": "combina", "variant": "emphasis" },
+    { "id": "muestra", "from": "estilos", "to": "interfaz", "label": "presenta", "variant": "default" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Comportamiento y contraste",
+      "items": [
+        "El control identifica el tema activo y conserva etiqueta accesible",
+        "La elección se conserva solo en el navegador",
+        "Los botones azules usan texto e iconos blancos"
+      ]
+    }
+  ]
+}

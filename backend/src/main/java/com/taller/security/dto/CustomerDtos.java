@@ -70,6 +70,12 @@ public final class CustomerDtos {
     ) {
     }
 
+    public record CustomerOptionResponse(Long id, String fullName) {
+    }
+
+    public record LinkPortalUserRequest(@NotNull Long userId) {
+    }
+
     public record CustomerResponse(
             Long id,
             String firstName,
@@ -95,6 +101,7 @@ public final class CustomerDtos {
             String status,
             long vehicleCount,
             List<WorkshopVisitResponse> workshops,
+            Long portalUserId,
             Long createdByUserId,
             Instant createdAt,
             boolean existingCustomer

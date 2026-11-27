@@ -1,5 +1,5 @@
 <template>
-  <v-app>
+  <v-app :class="{ 'theme-light': isLightTheme }">
     <main v-if="!user" class="app-shell auth-layout">
       <section class="brand-pane">
         <v-chip class="brand-chip" color="primary" variant="tonal" prepend-icon="mdi-shield-key">
@@ -136,9 +136,21 @@
             <p class="eyebrow">Panel operativo</p>
             <h2>{{ title }}</h2>
           </div>
-          <v-alert v-if="notice" class="topbar-alert" color="primary" variant="tonal" density="compact">
-            {{ notice }}
-          </v-alert>
+          <div class="topbar-actions">
+            <v-btn
+              class="theme-toggle"
+              color="secondary"
+              variant="tonal"
+              :prepend-icon="isLightTheme ? 'mdi-weather-sunny' : 'mdi-weather-night'"
+              :aria-label="isLightTheme ? 'Modo claro activo. Cambiar a modo oscuro' : 'Modo oscuro activo. Cambiar a modo claro'"
+              @click="toggleTheme"
+            >
+              {{ isLightTheme ? 'Modo claro' : 'Modo oscuro' }}
+            </v-btn>
+            <v-alert v-if="notice" class="topbar-alert" color="primary" variant="tonal" density="compact">
+              {{ notice }}
+            </v-alert>
+          </div>
         </div>
 
         <div class="content-card">
@@ -161,8 +173,20 @@
               <CustomersModule :can-suspend="hasRole('GERENTE')" />
             </v-window-item>
 
+            <v-window-item value="vehicle-lookup">
+              <VehicleLookupModule />
+            </v-window-item>
+
             <v-window-item value="users">
               <UsersModule :can-admin-users="hasRole('GERENTE')" />
+            </v-window-item>
+
+            <v-window-item value="technician">
+              <TechnicianModule />
+            </v-window-item>
+
+            <v-window-item value="client-portal">
+              <ClientPortalModule />
             </v-window-item>
 
             <v-window-item value="password">
@@ -180,23 +204,35 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
+import { useTheme } from 'vuetify'
 import CustomersModule from './components/CustomersModule.vue'
+import ClientPortalModule from './components/ClientPortalModule.vue'
+import TechnicianModule from './components/TechnicianModule.vue'
 import UsersModule from './components/UsersModule.vue'
+import VehicleLookupModule from './components/VehicleLookupModule.vue'
 import WorkshopsModule from './components/WorkshopsModule.vue'
 import { workshopFacade } from './facades/workshopFacade'
 
 const mode = ref('login')
 const workspaceMode = ref('dashboard')
+const theme = useTheme()
 const loading = ref(false)
 const notice = ref('')
 const resetToken = ref('')
 const user = ref(getStoredUser())
 
+const isLightTheme = computed(() => theme.global.name.value === 'tallerLight')
+
 const loginForm = reactive({ email: '', password: '' })
 const forgotForm = reactive({ email: '' })
 const resetForm = reactive({ token: '', newPassword: '' })
 const passwordForm = reactive({ currentPassword: '', newPassword: '' })
+
+onMounted(() => {
+  const savedTheme = localStorage.getItem('taller-theme')
+  applyTheme(savedTheme === 'tallerLight' || savedTheme === 'tallerDark' ? savedTheme : 'tallerDark')
+})
 
 const metrics = [
   { icon: 'mdi-garage', value: 'Multi', label: 'sucursales' },
@@ -212,14 +248,19 @@ const rolePanels = computed(() => [
 ])
 
 const canManageCustomers = computed(() => hasRole('GERENTE') || hasRole('SECRETARIO'))
+const isTechnician = computed(() => hasRole('MECANICO'))
+const isClient = computed(() => hasRole('CLIENTE'))
 
 const navItems = computed(() => [
   { value: 'dashboard', label: 'Panel', icon: 'mdi-view-dashboard' },
-  { value: 'workshops', label: 'Talleres', icon: 'mdi-garage' },
+  ...(hasRole('GERENTE') ? [{ value: 'workshops', label: 'Talleres', icon: 'mdi-garage' }] : []),
   ...(canManageCustomers.value ? [
     { value: 'customers', label: 'Clientes', icon: 'mdi-account-group' },
+    { value: 'vehicle-lookup', label: 'Consultar vehículos', icon: 'mdi-car-search' },
     { value: 'users', label: 'Usuarios', icon: 'mdi-account-key' },
   ] : []),
+  ...(isTechnician.value ? [{ value: 'technician', label: 'Mis órdenes', icon: 'mdi-tools' }] : []),
+  ...(isClient.value ? [{ value: 'client-portal', label: 'Mis vehículos', icon: 'mdi-car-info' }] : []),
   { value: 'password', label: 'Clave', icon: 'mdi-lock-reset' },
 ])
 
@@ -262,7 +303,6 @@ function hasRole(role) {
 }
 
 function setSession(payload) {
-  localStorage.setItem('token', payload.token)
   localStorage.setItem('user', JSON.stringify(payload.user))
   user.value = payload.user
 }
@@ -273,14 +313,22 @@ function clearSession() {
 }
 
 function clearStoredSession() {
-  localStorage.removeItem('token')
   localStorage.removeItem('user')
 }
 
+function toggleTheme() {
+  applyTheme(isLightTheme.value ? 'tallerDark' : 'tallerLight')
+  localStorage.setItem('taller-theme', theme.global.name.value)
+}
+
+function applyTheme(themeName) {
+  theme.global.name.value = themeName
+  document.body.classList.toggle('theme-light', themeName === 'tallerLight')
+}
+
 function getStoredUser() {
-  const token = localStorage.getItem('token')
   const storedUser = localStorage.getItem('user')
-  if (!token || !storedUser) {
+  if (!storedUser) {
     clearStoredSession()
     return null
   }
@@ -296,7 +344,7 @@ function login() {
   run(
     async () => {
       setSession(await workshopFacade.auth.login(loginForm))
-      notice.value = 'Sesion iniciada con JWT.'
+      notice.value = 'Sesion iniciada de forma segura.'
       workspaceMode.value = 'dashboard'
     },
     (error) => {
@@ -309,8 +357,8 @@ function forgotPassword() {
   run(
     async () => {
       const response = await workshopFacade.auth.forgotPassword(forgotForm)
-      resetToken.value = response.demoResetToken
-      resetForm.token = response.demoResetToken
+      resetToken.value = response.demoResetToken || ''
+      resetForm.token = response.demoResetToken || ''
       notice.value = response.message
     },
     (error) => {
@@ -345,7 +393,12 @@ function changePassword() {
   )
 }
 
-function logout() {
+async function logout() {
+  try {
+    await workshopFacade.auth.logout()
+  } catch {
+    // Se limpia la sesión local incluso si el servidor ya la había invalidado.
+  }
   clearSession()
   workspaceMode.value = 'dashboard'
   notice.value = 'Sesion cerrada.'

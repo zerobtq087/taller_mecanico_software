@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "d7b144a8-a4a5-41d9-99cf-fcdd9c240ad7",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "/home/david/Documentos/ChatGPT/taller/.archify/workflow-tema-visual-20261105-211530/candidate.json",
+  "output": "/home/david/Documentos/ChatGPT/taller/.archify/workflow-tema-visual-20261105-211530/tema-visual.html",
+  "specification": {
+    "sha256": "c9d2b5a1533222853078959d842095e1d7f253b43bbcaed3a9936a33fb383e5b",
+    "bytes": 3646
+  },
+  "artifact": {
+    "sha256": "48676310acdd07fcfba08725e5169553bb5da6970c29343d8cab1c3b38530993",
+    "bytes": 751977
+  }
+}

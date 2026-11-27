@@ -1,0 +1,96 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Flujo de ficha y estatus de vehículo",
+    "subtitle": "Edición sin VIN, activación/desactivación y auditoría",
+    "visual_preset": "signal-flow",
+    "quality_profile": "showcase",
+    "output": ".archify/workflow-ficha-vehiculo-20261105-013500/ficha-vehiculo.html"
+  },
+  "lanes": [
+    { "id": "operator", "label": "Operador autorizado" },
+    { "id": "frontend", "label": "Vue · CustomersModule y facade" },
+    { "id": "backend", "label": "API REST y Spring Boot" },
+    { "id": "data", "label": "MySQL y auditoría" }
+  ],
+  "phases": [
+    { "id": "edition", "label": "Ficha: editar y validar", "fromCol": 0, "toCol": 2, "variant": "emphasis" },
+    { "id": "persist", "label": "Guardar y auditar", "fromCol": 3, "toCol": 5, "variant": "security" }
+  ],
+  "mainPath": ["operator", "form", "facade", "api", "service", "audit", "updated"],
+  "semanticChecks": {
+    "allowedRoots": ["operator"],
+    "allowedTerminals": ["updated"],
+    "requiredPaths": [
+      { "from": "operator", "to": "updated" },
+      { "from": "service", "to": "audit" }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "operator",
+      "lane": "operator",
+      "col": 0,
+      "type": "external",
+      "label": "GERENTE o SECRETARIO",
+      "width": 130
+    },
+    {
+      "id": "form",
+      "lane": "frontend",
+      "col": 1,
+      "type": "frontend",
+      "label": "Ficha y confirmación",
+      "width": 135
+    },
+    {
+      "id": "facade",
+      "lane": "frontend",
+      "col": 2,
+      "type": "frontend",
+      "label": "workshopFacade",
+      "width": 135
+    },
+    {
+      "id": "api",
+      "lane": "backend",
+      "col": 3,
+      "type": "messagebus",
+      "label": "API REST",
+      "width": 128
+    },
+    {
+      "id": "service",
+      "lane": "backend",
+      "col": 4,
+      "type": "backend",
+      "label": "VehicleService",
+      "width": 140
+    },
+    {
+      "id": "audit",
+      "lane": "data",
+      "col": 4,
+      "type": "database",
+      "label": "Ficha + auditoría",
+      "width": 150
+    },
+    {
+      "id": "updated",
+      "lane": "operator",
+      "col": 4,
+      "type": "frontend",
+      "label": "Ficha actualizada",
+      "width": 132
+    }
+  ],
+  "edges": [
+    { "id": "open-form", "from": "operator", "to": "form", "label": "editar o cambiar estatus", "role": "main", "variant": "emphasis" },
+    { "id": "validate-form", "from": "form", "to": "facade", "label": "validar y enviar", "role": "main" },
+    { "id": "facade-api", "from": "facade", "to": "api", "label": "PUT / PATCH", "role": "main" },
+    { "id": "api-service", "from": "api", "to": "service", "label": "JWT y DTO válido", "role": "main", "variant": "security" },
+    { "id": "persist-audit", "from": "service", "to": "audit", "label": "guardar ficha y auditar", "role": "branch", "variant": "security" },
+    { "id": "success", "from": "audit", "to": "updated", "label": "respuesta actualizada", "role": "return", "variant": "emphasis" }
+  ]
+}

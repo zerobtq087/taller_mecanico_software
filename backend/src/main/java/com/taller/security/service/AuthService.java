@@ -7,6 +7,8 @@ import com.taller.security.model.User;
 import com.taller.security.repository.UserRepository;
 import com.taller.security.security.JwtService;
 import java.security.SecureRandom;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.EnumSet;
@@ -14,10 +16,13 @@ import java.util.List;
 import java.util.Set;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import com.taller.security.dto.UserDtos.AdminPasswordResetRequest;
+import com.taller.security.dto.UserDtos.UpdateUserRequest;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -26,18 +31,24 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final LoginAttemptService loginAttemptService;
+    private final boolean exposeResetToken;
     private final SecureRandom secureRandom = new SecureRandom();
 
     public AuthService(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             AuthenticationManager authenticationManager,
-            JwtService jwtService
+            JwtService jwtService,
+            LoginAttemptService loginAttemptService,
+            @org.springframework.beans.factory.annotation.Value("${app.security.expose-reset-token:false}") boolean exposeResetToken
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
+        this.loginAttemptService = loginAttemptService;
+        this.exposeResetToken = exposeResetToken;
     }
 
     @Transactional
@@ -51,22 +62,36 @@ public class AuthService {
         user.setName(request.name().trim());
         user.setEmail(email);
         user.setPasswordHash(passwordEncoder.encode(request.password()));
+        user.setPasswordChangedAt(Instant.now());
         user.setRoles(resolveAllowedRoles(roles, actor));
         userRepository.save(user);
         return toResponse(user);
     }
 
     public AuthDtos.AuthResponse login(AuthDtos.LoginRequest request) {
-        Authentication auth = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.email().trim().toLowerCase(), request.password())
-        );
+        String email = request.email().trim().toLowerCase();
+        loginAttemptService.assertAllowed(email);
+        Authentication auth;
+        try {
+            auth = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(email, request.password()));
+        } catch (AuthenticationException exception) {
+            loginAttemptService.registerFailure(email);
+            throw new org.springframework.security.authentication.BadCredentialsException("Correo o contraseña inválidos");
+        }
+        loginAttemptService.clear(email);
         User user = userRepository.findByEmail(auth.getName()).orElseThrow();
         return new AuthDtos.AuthResponse(jwtService.generate(user), toResponse(user));
     }
 
     @Transactional(readOnly = true)
-    public List<UserResponse> listUsers() {
-        return userRepository.findAll().stream().map(this::toResponse).toList();
+    public List<UserResponse> listUsers(Authentication actor) {
+        boolean isManager = actor.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch("ROLE_GERENTE"::equals);
+        return userRepository.findAll().stream()
+                .filter(user -> isManager || !user.getRoles().contains(Role.GERENTE))
+                .map(this::toResponse)
+                .toList();
     }
 
     @Transactional
@@ -77,23 +102,58 @@ public class AuthService {
     }
 
     @Transactional
+    public UserResponse updateUser(Long id, UpdateUserRequest request, Authentication actor) {
+        User user = userRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
+        ensureActorCanManage(actor, user, request.roles());
+        String email = request.email().trim().toLowerCase();
+        userRepository.findByEmail(email)
+                .filter(existing -> !existing.getId().equals(id))
+                .ifPresent(existing -> { throw new IllegalArgumentException("El correo ya esta registrado"); });
+        user.setName(request.name().trim());
+        user.setEmail(email);
+        user.setRoles(EnumSet.copyOf(request.roles()));
+        user.setEnabled(request.enabled());
+        // Revoca la sesión vigente cuando cambian datos que impactan autorización o identidad.
+        user.incrementSessionVersion();
+        return toResponse(user);
+    }
+
+    @Transactional
+    public void resetPasswordByAdministrator(Long id, AdminPasswordResetRequest request, Authentication actor) {
+        User user = userRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado"));
+        ensureActorCanManage(actor, user, user.getRoles());
+        user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
+        user.setPasswordChangedAt(Instant.now());
+        user.incrementSessionVersion();
+        user.setPasswordResetToken(null);
+        user.setPasswordResetExpiresAt(null);
+    }
+
+    @Transactional
     public AuthDtos.ResetTokenResponse forgotPassword(AuthDtos.ForgotPasswordRequest request) {
-        User user = userRepository.findByEmail(request.email().trim().toLowerCase())
-                .orElseThrow(() -> new IllegalArgumentException("Si el correo existe, se enviara un enlace de recuperacion"));
+        User user = userRepository.findByEmail(request.email().trim().toLowerCase()).orElse(null);
+        if (user == null) {
+            return new AuthDtos.ResetTokenResponse("Si el correo existe, se enviara un enlace de recuperacion.", null);
+        }
         String token = randomToken();
-        user.setPasswordResetToken(token);
+        user.setPasswordResetToken(hashToken(token));
         user.setPasswordResetExpiresAt(Instant.now().plusSeconds(30 * 60));
-        return new AuthDtos.ResetTokenResponse("Token de recuperacion generado. En produccion se envia por email.", token);
+        return new AuthDtos.ResetTokenResponse(
+                "Si el correo existe, se enviara un enlace de recuperacion.",
+                exposeResetToken ? token : null
+        );
     }
 
     @Transactional
     public void resetPassword(AuthDtos.ResetPasswordRequest request) {
-        User user = userRepository.findByPasswordResetToken(request.token())
+        User user = userRepository.findByPasswordResetToken(hashToken(request.token()))
                 .orElseThrow(() -> new IllegalArgumentException("Token invalido"));
         if (user.getPasswordResetExpiresAt() == null || user.getPasswordResetExpiresAt().isBefore(Instant.now())) {
             throw new IllegalArgumentException("Token expirado");
         }
         user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
+        user.setPasswordChangedAt(Instant.now());
+        user.incrementSessionVersion();
         user.setPasswordResetToken(null);
         user.setPasswordResetExpiresAt(null);
     }
@@ -105,6 +165,8 @@ public class AuthService {
             throw new IllegalArgumentException("La contrasena actual no coincide");
         }
         user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
+        user.setPasswordChangedAt(Instant.now());
+        user.incrementSessionVersion();
     }
 
     public UserResponse toResponse(User user) {
@@ -128,5 +190,26 @@ public class AuthService {
             throw new IllegalArgumentException("Solo gerencia puede crear usuarios con rol GERENTE");
         }
         return roles;
+    }
+
+    private void ensureActorCanManage(Authentication actor, User target, Set<Role> requestedRoles) {
+        boolean isManager = actor.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch("ROLE_GERENTE"::equals);
+        if (isManager) {
+            return;
+        }
+        if (target.getRoles().contains(Role.GERENTE) || requestedRoles.contains(Role.GERENTE)) {
+            throw new IllegalArgumentException("Secretaría no puede modificar cuentas de gerencia");
+        }
+    }
+
+    private String hashToken(String value) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(value.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return Base64.getUrlEncoder().withoutPadding().encodeToString(digest);
+        } catch (NoSuchAlgorithmException exception) {
+            throw new IllegalStateException("No se encontro SHA-256", exception);
+        }
     }
 }

@@ -1,0 +1,120 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Experiencia visual del frontend",
+    "subtitle": "Recorrido de composición y adaptación de la interfaz",
+    "locale": "es",
+    "translations": {
+      "viewer.search": "Buscar",
+      "viewer.reset": "Restablecer",
+      "viewer.zoomIn": "Acercar",
+      "viewer.zoomOut": "Alejar",
+      "viewer.fit": "Ajustar a pantalla",
+      "viewer.theme": "Cambiar tema",
+      "viewer.export": "Exportar"
+    },
+    "quality_profile": "showcase",
+    "output": ".archify/workflow-diseno-frontend-20261105-210524/diseno-frontend.html",
+    "repository": {
+      "url": "https://github.com/zerobtq087/taller_mecanico_software.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "8411581aa7dc76c1e40bdc47558dc14ac8a6a42a"
+    }
+  },
+  "lanes": [
+    { "id": "persona", "label": "Persona usuaria" },
+    { "id": "aplicacion", "label": "Aplicación Vue" },
+    { "id": "presentacion", "label": "Presentación" }
+  ],
+  "phases": [
+    { "id": "entrada", "label": "Acceso", "fromCol": 0, "toCol": 1 },
+    { "id": "composicion", "label": "Composición", "fromCol": 2, "toCol": 4, "variant": "emphasis" },
+    { "id": "salida", "label": "Adaptación", "fromCol": 5, "toCol": 5, "variant": "dashed" }
+  ],
+  "mainPath": ["usuario", "app", "tema", "modulos", "interfaz"],
+  "semanticChecks": {
+    "allowedRoots": ["usuario"],
+    "allowedTerminals": ["interfaz"],
+    "requiredPaths": [
+      { "from": "usuario", "to": "interfaz" }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "usuario",
+      "lane": "persona",
+      "col": 0,
+      "type": "external",
+      "label": "Usuario",
+      "sublabel": "navega el sistema",
+      "width": 142
+    },
+    {
+      "id": "app",
+      "lane": "aplicacion",
+      "col": 1,
+      "type": "frontend",
+      "label": "App.vue",
+      "sublabel": "sesión y navegación",
+      "width": 142,
+      "sources": [
+        { "path": "frontend/src/App.vue", "line": 85, "end_line": 177, "label": "panel y módulos" }
+      ]
+    },
+    {
+      "id": "tema",
+      "lane": "presentacion",
+      "col": 3,
+      "type": "frontend",
+      "label": "Tema Vuetify",
+      "sublabel": "paleta y componentes",
+      "width": 142,
+      "sources": [
+        { "path": "frontend/src/plugins/vuetify.js", "line": 7, "end_line": 32, "label": "tema oscuro" }
+      ]
+    },
+    {
+      "id": "modulos",
+      "lane": "aplicacion",
+      "col": 4,
+      "type": "frontend",
+      "label": "Módulos Vue",
+      "sublabel": "paneles funcionales",
+      "width": 142,
+      "sources": [
+        { "path": "frontend/src/App.vue", "line": 145, "end_line": 175, "label": "contenedor de vistas" }
+      ]
+    },
+    {
+      "id": "interfaz",
+      "lane": "persona",
+      "col": 5,
+      "type": "frontend",
+      "label": "Interfaz adaptable",
+      "sublabel": "escritorio y móvil",
+      "width": 152,
+      "sources": [
+        { "path": "frontend/src/main.js", "line": 1, "end_line": 8, "label": "carga de estilos" }
+      ]
+    }
+  ],
+  "edges": [
+    { "id": "entra", "from": "usuario", "to": "app", "label": "interactúa", "variant": "emphasis" },
+    { "id": "configura", "from": "app", "to": "tema", "label": "usa", "variant": "default" },
+    { "id": "presenta", "from": "tema", "to": "modulos", "label": "da estilo", "variant": "emphasis" },
+    { "id": "adapta", "from": "modulos", "to": "interfaz", "label": "muestra", "variant": "default" }
+  ],
+  "cards": [
+    {
+      "dot": "violet",
+      "title": "Refinamiento aplicado",
+      "items": [
+        "Jerarquía, espacios y superficies consistentes",
+        "Tablas, formularios y diálogos con mejor lectura",
+        "Acciones adaptables para pantallas pequeñas"
+      ]
+    }
+  ]
+}

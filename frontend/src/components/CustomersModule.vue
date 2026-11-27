@@ -66,6 +66,7 @@
             <v-list-item prepend-icon="mdi-pencil" title="Editar" @click="openEdit(item)" />
             <v-list-item prepend-icon="mdi-car" title="Vehiculos" @click="openVehicles(item)" />
             <v-list-item prepend-icon="mdi-history" title="Historial" @click="openHistory(item)" />
+            <v-list-item prepend-icon="mdi-account-link" title="Vincular acceso cliente" @click="openPortalLink(item)" />
             <v-list-item
               v-if="canSuspend && item.status === 'ACTIVO'"
               prepend-icon="mdi-account-cancel"
@@ -85,8 +86,8 @@
       </template>
     </v-data-table-server>
 
-    <v-dialog v-model="formDialog" max-width="1040">
-      <v-card class="dialog-card">
+    <v-dialog v-model="formDialog" max-width="1040" aria-label="Formulario de cliente">
+      <v-card class="dialog-card dialog-card--form">
         <v-card-title>{{ editingId ? 'Editar cliente' : 'Alta de cliente' }}</v-card-title>
         <v-card-text>
           <v-form class="data-form" @submit.prevent="saveCustomer">
@@ -107,9 +108,22 @@
                 label="Codigo postal *"
                 maxlength="5"
                 :loading="postalLoading"
-                append-inner-icon="mdi-map-search"
-                @click:append-inner="lookupPostalCode"
-              />
+              >
+                <template #append-inner>
+                  <v-tooltip text="Buscar código postal" location="top">
+                    <template #activator="{ props: tooltipProps }">
+                      <v-btn
+                        v-bind="tooltipProps"
+                        icon="mdi-map-search"
+                        size="small"
+                        variant="text"
+                        aria-label="Buscar código postal"
+                        @click="lookupPostalCode"
+                      />
+                    </template>
+                  </v-tooltip>
+                </template>
+              </v-text-field>
               <v-autocomplete v-model="form.state" :items="states" label="Estado *" clearable @update:model-value="loadMunicipalities" />
               <v-autocomplete v-model="form.municipality" :items="municipalities" label="Municipio *" clearable @update:model-value="loadSettlements" />
               <v-autocomplete
@@ -152,8 +166,8 @@
       </v-card>
     </v-dialog>
 
-    <v-dialog v-model="historyDialog" max-width="760">
-      <v-card class="dialog-card">
+    <v-dialog v-model="historyDialog" max-width="760" aria-label="Historial de talleres del cliente">
+      <v-card class="dialog-card dialog-card--detail">
         <v-card-title>Historial de talleres</v-card-title>
         <v-card-text>
           <v-list lines="two">
@@ -168,8 +182,8 @@
       </v-card>
     </v-dialog>
 
-    <v-dialog v-model="vehiclesDialog" max-width="1040">
-      <v-card class="dialog-card">
+    <v-dialog v-model="vehiclesDialog" max-width="1040" aria-label="Vehículos del cliente">
+      <v-card class="dialog-card dialog-card--table">
         <v-card-title>Vehiculos de {{ selectedCustomer?.fullName }}</v-card-title>
         <v-card-text>
           <v-alert v-if="selectedCustomer?.status !== 'ACTIVO'" type="warning" variant="tonal" class="mb-4">
@@ -186,14 +200,87 @@
               Agregar vehiculo
             </v-btn>
           </div>
-          <v-data-table :headers="vehicleHeaders" :items="vehicles" class="data-table" density="compact">
+          <v-data-table :headers="vehicleHeaders" :items="vehicles" class="data-table vehicle-table" density="compact">
             <template #item.status="{ item }">
               <v-chip :color="item.status === 'ACTIVO' ? 'success' : 'warning'" size="small">{{ item.status }}</v-chip>
             </template>
             <template #item.actions="{ item }">
-              <div class="inline-actions">
-                <v-btn icon="mdi-pencil" size="small" variant="text" @click="openVehicleForm(item)" />
-                <v-btn icon="mdi-cancel" size="small" variant="text" color="warning" @click="cancelVehicle(item)" />
+              <div class="vehicle-actions">
+                <v-tooltip text="Editar vehículo" location="top">
+                  <template #activator="{ props: tooltipProps }">
+                    <v-btn v-bind="tooltipProps" icon="mdi-pencil" size="small" variant="text" aria-label="Editar vehículo" @click="openVehicleForm(item)" />
+                  </template>
+                </v-tooltip>
+                <v-tooltip text="Ver auditoría" location="top">
+                  <template #activator="{ props: tooltipProps }">
+                    <v-btn
+                      v-bind="tooltipProps"
+                      icon="mdi-clipboard-text-clock-outline"
+                      size="small"
+                      variant="text"
+                      color="info"
+                      aria-label="Ver auditoría"
+                      @click="openVehicleAuditHistory(item)"
+                    />
+                  </template>
+                </v-tooltip>
+                <v-tooltip text="Abrir orden de servicio" location="top">
+                  <template #activator="{ props: tooltipProps }">
+                    <v-btn v-bind="tooltipProps" icon="mdi-clipboard-plus-outline" size="small" variant="text" color="primary" aria-label="Abrir orden de servicio" @click="openServiceOrder(item)" />
+                  </template>
+                </v-tooltip>
+                <v-tooltip v-if="item.status === 'ACTIVO'" text="Transferir vehículo" location="top">
+                  <template #activator="{ props: tooltipProps }">
+                    <v-btn
+                      v-bind="tooltipProps"
+                      icon="mdi-swap-horizontal"
+                      size="small"
+                      variant="text"
+                      color="info"
+                      aria-label="Transferir vehículo"
+                      @click="openVehicleTransfer(item)"
+                    />
+                  </template>
+                </v-tooltip>
+                <v-tooltip text="Ver historial de dueños" location="top">
+                  <template #activator="{ props: tooltipProps }">
+                    <v-btn
+                      v-bind="tooltipProps"
+                      icon="mdi-account-clock-outline"
+                      size="small"
+                      variant="text"
+                      color="secondary"
+                      aria-label="Ver historial de dueños"
+                      @click="openVehicleOwnershipHistory(item)"
+                    />
+                  </template>
+                </v-tooltip>
+                <v-tooltip v-if="item.status === 'ACTIVO'" text="Desactivar vehículo" location="top">
+                  <template #activator="{ props: tooltipProps }">
+                    <v-btn
+                      v-bind="tooltipProps"
+                      icon="mdi-car-off"
+                      size="small"
+                      variant="text"
+                      color="warning"
+                      aria-label="Desactivar vehículo"
+                      @click="changeVehicleStatus(item, 'desactivar')"
+                    />
+                  </template>
+                </v-tooltip>
+                <v-tooltip v-if="item.status === 'SUSPENDIDO'" text="Activar vehículo" location="top">
+                  <template #activator="{ props: tooltipProps }">
+                    <v-btn
+                      v-bind="tooltipProps"
+                      icon="mdi-car-check"
+                      size="small"
+                      variant="text"
+                      color="success"
+                      aria-label="Activar vehículo"
+                      @click="changeVehicleStatus(item, 'activar')"
+                    />
+                  </template>
+                </v-tooltip>
               </div>
             </template>
           </v-data-table>
@@ -201,13 +288,21 @@
       </v-card>
     </v-dialog>
 
-    <v-dialog v-model="vehicleFormDialog" max-width="860">
-      <v-card class="dialog-card">
+    <v-dialog v-model="vehicleFormDialog" max-width="860" aria-label="Formulario de vehículo">
+      <v-card class="dialog-card dialog-card--form">
         <v-card-title>{{ editingVehicleId ? 'Editar vehiculo' : 'Agregar vehiculo' }}</v-card-title>
         <v-card-text>
           <v-form class="data-form" @submit.prevent="saveVehicle">
             <div class="form-grid">
-              <v-text-field v-model="vehicleForm.vin" label="VIN *" maxlength="17" @input="vehicleForm.vin = vehicleForm.vin.toUpperCase()" />
+              <v-text-field
+                v-model="vehicleForm.vin"
+                :label="editingVehicleId ? 'VIN (no modificable)' : 'VIN *'"
+                :readonly="Boolean(editingVehicleId)"
+                :hint="editingVehicleId ? 'El VIN es identificador permanente del vehículo.' : ''"
+                persistent-hint
+                maxlength="17"
+                @input="vehicleForm.vin = vehicleForm.vin.toUpperCase()"
+              />
               <v-text-field v-model="vehicleForm.plate" label="Placas *" maxlength="10" @input="vehicleForm.plate = vehicleForm.plate.toUpperCase()" />
               <v-autocomplete
                 v-model="vehicleForm.make"
@@ -249,8 +344,94 @@
       </v-card>
     </v-dialog>
 
-    <v-dialog v-model="statusesDialog" max-width="820">
-      <v-card class="dialog-card">
+    <v-dialog v-model="serviceOrderDialog" max-width="720" aria-label="Abrir orden de servicio">
+      <v-card class="dialog-card dialog-card--form">
+        <v-card-title>Nueva orden · {{ orderVehicle?.plate }}</v-card-title>
+        <v-card-text><v-form class="data-form" @submit.prevent="saveServiceOrder">
+          <v-select v-model="serviceOrderForm.workshopId" :items="workshopOptions" label="Taller *" />
+          <v-select v-model="serviceOrderForm.mechanicUserId" :items="mechanicOptions" item-title="title" item-value="value" label="Técnico asignado *" />
+          <v-textarea v-model="serviceOrderForm.reportedIssue" label="Falla reportada *" maxlength="600" counter="600" />
+          <div class="dialog-actions"><v-btn variant="text" @click="serviceOrderDialog = false">Cancelar</v-btn><v-btn color="primary" type="submit" :loading="savingServiceOrder">Abrir orden</v-btn></div>
+        </v-form></v-card-text>
+      </v-card>
+    </v-dialog>
+
+    <v-dialog v-model="vehicleTransferDialog" max-width="620" aria-label="Transferencia de vehículo">
+      <v-card class="dialog-card dialog-card--warning">
+        <v-card-title>Transferir vehículo</v-card-title>
+        <v-card-text>
+          <p class="mb-4">El dueño actual quedará dado de baja en el historial. El nuevo dueño debe estar activo.</p>
+          <v-form class="data-form" @submit.prevent="transferVehicle">
+            <v-autocomplete
+              v-model="vehicleTransferForm.newCustomerId"
+              :items="transferCandidateOptions"
+              item-title="title"
+              item-value="value"
+              label="Nuevo dueño activo *"
+              :loading="transferCandidatesLoading"
+              clearable
+              @update:search="searchTransferCandidates"
+            />
+            <v-textarea
+              v-model="vehicleTransferForm.reason"
+              label="Motivo de transferencia *"
+              maxlength="300"
+              counter="300"
+              rows="3"
+            />
+            <div class="dialog-actions">
+              <v-btn variant="text" @click="vehicleTransferDialog = false">Cancelar</v-btn>
+              <v-btn color="primary" type="submit" :loading="transferringVehicle">Transferir</v-btn>
+            </div>
+          </v-form>
+        </v-card-text>
+      </v-card>
+    </v-dialog>
+
+    <v-dialog v-model="vehicleOwnershipHistoryDialog" max-width="820" aria-label="Historial de dueños del vehículo">
+      <v-card class="dialog-card dialog-card--detail">
+        <v-card-title>Historial de dueños</v-card-title>
+        <v-card-text>
+          <v-alert v-if="!vehicleOwnershipHistory.length" type="info" variant="tonal">
+            Este vehículo aún no tiene movimientos de propietario registrados.
+          </v-alert>
+          <v-list v-else lines="three">
+            <v-list-item v-for="ownership in vehicleOwnershipHistory" :key="ownership.id">
+              <v-list-item-title>{{ ownership.customerFullName }} · {{ ownership.ownershipStatus }}</v-list-item-title>
+              <v-list-item-subtitle>
+                Alta: {{ formatDate(ownership.assignedAt) }} por {{ ownership.assignedByName }}
+                <span v-if="ownership.releasedAt">
+                  · Baja: {{ formatDate(ownership.releasedAt) }} por {{ ownership.releasedByName }}. Motivo: {{ ownership.releaseReason }}
+                </span>
+              </v-list-item-subtitle>
+            </v-list-item>
+          </v-list>
+        </v-card-text>
+      </v-card>
+    </v-dialog>
+
+    <v-dialog v-model="vehicleAuditHistoryDialog" max-width="820" aria-label="Auditoría del vehículo">
+      <v-card class="dialog-card dialog-card--detail">
+        <v-card-title>Auditoría del vehículo</v-card-title>
+        <v-card-text>
+          <v-alert v-if="!vehicleAuditHistory.length" type="info" variant="tonal">
+            Este vehículo aún no tiene actualizaciones ni cambios de estatus auditados.
+          </v-alert>
+          <v-list v-else lines="three">
+            <v-list-item v-for="audit in vehicleAuditHistory" :key="audit.id">
+              <v-list-item-title>{{ audit.action }}</v-list-item-title>
+              <v-list-item-subtitle>
+                {{ formatDate(audit.performedAt) }} por {{ audit.performedByName }}
+                <span v-if="audit.reason"> · Motivo: {{ audit.reason }}</span>
+              </v-list-item-subtitle>
+            </v-list-item>
+          </v-list>
+        </v-card-text>
+      </v-card>
+    </v-dialog>
+
+    <v-dialog v-model="statusesDialog" max-width="820" aria-label="Catálogo de estatus">
+      <v-card class="dialog-card dialog-card--table">
         <v-card-title>Catalogo de estatus</v-card-title>
         <v-card-text>
           <v-form class="data-form" @submit.prevent="saveStatus">
@@ -266,11 +447,38 @@
           <v-data-table :headers="statusHeaders" :items="statuses" class="data-table mt-4" density="compact">
             <template #item.actions="{ item }">
               <div class="inline-actions">
-                <v-btn icon="mdi-pencil" size="small" variant="text" @click="editStatus(item)" />
-                <v-btn icon="mdi-cancel" size="small" variant="text" color="warning" @click="cancelStatus(item)" />
+                <v-tooltip text="Editar estatus" location="top">
+                  <template #activator="{ props: tooltipProps }">
+                    <v-btn v-bind="tooltipProps" icon="mdi-pencil" size="small" variant="text" aria-label="Editar estatus" @click="editStatus(item)" />
+                  </template>
+                </v-tooltip>
+                <v-tooltip text="Cancelar estatus" location="top">
+                  <template #activator="{ props: tooltipProps }">
+                    <v-btn
+                      v-bind="tooltipProps"
+                      icon="mdi-cancel"
+                      size="small"
+                      variant="text"
+                      color="warning"
+                      aria-label="Cancelar estatus"
+                      @click="cancelStatus(item)"
+                    />
+                  </template>
+                </v-tooltip>
               </div>
             </template>
           </v-data-table>
+        </v-card-text>
+      </v-card>
+    </v-dialog>
+
+    <v-dialog v-model="portalDialog" max-width="620" aria-label="Vincular cuenta de cliente">
+      <v-card class="dialog-card dialog-card--form">
+        <v-card-title>Acceso del cliente</v-card-title>
+        <v-card-text>
+          <p class="mb-4">Vincula una cuenta con rol CLIENTE para que consulte solo sus vehículos, servicios y fallas.</p>
+          <v-select v-model="portalUserId" :items="portalUserOptions" item-title="title" item-value="value" label="Cuenta CLIENTE" clearable />
+          <div class="dialog-actions"><v-btn variant="text" @click="portalDialog = false">Cancelar</v-btn><v-btn color="primary" :loading="savingPortal" @click="savePortalLink">Guardar acceso</v-btn></div>
         </v-card-text>
       </v-card>
     </v-dialog>
@@ -310,7 +518,7 @@ const vehicleHeaders = [
   { title: 'Modelo', key: 'model' },
   { title: 'Año', key: 'year' },
   { title: 'Estatus', key: 'status' },
-  { title: '', key: 'actions', sortable: false },
+  { title: '', key: 'actions', sortable: false, width: '220px', align: 'end' },
 ]
 const statusHeaders = [
   { title: 'ID', key: 'id' },
@@ -325,6 +533,8 @@ const postalLoading = ref(false)
 const savingVehicle = ref(false)
 const savingStatus = ref(false)
 const vehicleCatalogLoading = ref(false)
+const transferringVehicle = ref(false)
+const transferCandidatesLoading = ref(false)
 const customers = ref([])
 const workshops = ref([])
 const vehicles = ref([])
@@ -332,6 +542,11 @@ const statuses = ref([])
 const vehicleMakes = ref([])
 const vehicleModels = ref([])
 const vehicleVersions = ref([])
+const transferCandidates = ref([])
+const vehicleOwnershipHistory = ref([])
+const vehicleAuditHistory = ref([])
+const portalUsers = ref([])
+const mechanics = ref([])
 const states = ref([])
 const municipalities = ref([])
 const settlements = ref([])
@@ -339,12 +554,23 @@ const formDialog = ref(false)
 const historyDialog = ref(false)
 const vehiclesDialog = ref(false)
 const vehicleFormDialog = ref(false)
+const vehicleTransferDialog = ref(false)
+const vehicleOwnershipHistoryDialog = ref(false)
+const vehicleAuditHistoryDialog = ref(false)
 const statusesDialog = ref(false)
+const portalDialog = ref(false)
+const serviceOrderDialog = ref(false)
 const selectedHistory = ref([])
 const selectedCustomer = ref(null)
 const editingId = ref(null)
 const editingVehicleId = ref(null)
+const transferringVehicleId = ref(null)
 const editingStatusId = ref(null)
+const portalCustomer = ref(null)
+const portalUserId = ref(null)
+const savingPortal = ref(false)
+const savingServiceOrder = ref(false)
+const orderVehicle = ref(null)
 const photoInput = ref(null)
 const photoFile = ref(null)
 const photoPreview = ref('')
@@ -353,13 +579,27 @@ const table = reactive({ page: 1, itemsPerPage: 10, sortBy: [], totalItems: 0 })
 const filters = reactive({ workshopId: null })
 const form = reactive(emptyForm())
 const vehicleForm = reactive(emptyVehicleForm())
+const vehicleTransferForm = reactive(emptyVehicleTransferForm())
 const statusForm = reactive(emptyStatusForm())
+const serviceOrderForm = reactive({ workshopId: null, mechanicUserId: null, reportedIssue: '' })
 
 const workshopOptions = computed(() => workshops.value.map((workshop) => ({ title: workshop.name, value: workshop.id })))
 const settlementNames = computed(() => [...new Set(settlements.value.map((settlement) => settlement.name))])
 const vehicleMakeOptions = computed(() => vehicleMakes.value.map((make) => make.name))
 const vehicleModelOptions = computed(() => vehicleModels.value.map((model) => model.name))
 const vehicleVersionOptions = computed(() => vehicleVersions.value.map((version) => version.name))
+const transferCandidateOptions = computed(() => transferCandidates.value.map((customer) => ({
+  title: customer.fullName,
+  value: customer.id,
+})))
+const portalUserOptions = computed(() => portalUsers.value.map((user) => ({
+  title: `${user.name} · ${user.email}`,
+  value: user.id,
+})))
+const mechanicOptions = computed(() => mechanics.value.map((user) => ({
+  title: `${user.name} · ${user.email}`,
+  value: user.id,
+})))
 
 watch(() => filters.workshopId, () => loadCustomers({ page: 1, itemsPerPage: table.itemsPerPage, sortBy: table.sortBy }))
 watch(
@@ -445,6 +685,29 @@ function openHistory(customer) {
   historyDialog.value = true
 }
 
+async function openPortalLink(customer) {
+  portalCustomer.value = customer
+  portalUserId.value = customer.portalUserId || null
+  const users = await workshopFacade.users.list(false)
+  portalUsers.value = users.filter((user) => user.enabled && user.roles?.includes('CLIENTE'))
+  portalDialog.value = true
+}
+
+async function savePortalLink() {
+  try {
+    if (!portalUserId.value) throw new Error('Selecciona una cuenta CLIENTE.')
+    savingPortal.value = true
+    await workshopFacade.customers.linkPortalUser(portalCustomer.value.id, portalUserId.value)
+    portalDialog.value = false
+    await loadCustomers()
+    await Swal.fire('Acceso vinculado', 'El cliente podrá consultar únicamente su propio expediente.', 'success')
+  } catch (error) {
+    await Swal.fire('No se pudo vincular', error.message, 'error')
+  } finally {
+    savingPortal.value = false
+  }
+}
+
 async function openVehicles(customer) {
   selectedCustomer.value = customer
   vehiclesDialog.value = true
@@ -476,6 +739,40 @@ async function openVehicleForm(vehicle = null) {
   vehicleFormDialog.value = true
 }
 
+async function openServiceOrder(vehicle) {
+  orderVehicle.value = vehicle
+  Object.assign(serviceOrderForm, {
+    workshopId: selectedCustomer.value?.workshops?.[0]?.workshopId || null,
+    mechanicUserId: null,
+    reportedIssue: '',
+  })
+  const users = await workshopFacade.users.list(false)
+  mechanics.value = users.filter((user) => user.enabled && user.roles?.includes('MECANICO'))
+  serviceOrderDialog.value = true
+}
+
+async function saveServiceOrder() {
+  try {
+    if (!serviceOrderForm.workshopId || !serviceOrderForm.mechanicUserId || !serviceOrderForm.reportedIssue.trim()) {
+      throw new Error('Selecciona taller, técnico y describe la falla reportada.')
+    }
+    savingServiceOrder.value = true
+    await workshopFacade.orders.create({
+      customerId: selectedCustomer.value.id,
+      vehicleId: orderVehicle.value.id,
+      workshopId: serviceOrderForm.workshopId,
+      mechanicUserId: serviceOrderForm.mechanicUserId,
+      reportedIssue: serviceOrderForm.reportedIssue.trim(),
+    })
+    serviceOrderDialog.value = false
+    await Swal.fire('Orden abierta', 'El técnico asignado ya puede registrar diagnóstico y fallas.', 'success')
+  } catch (error) {
+    await Swal.fire('No se pudo abrir la orden', error.message, 'error')
+  } finally {
+    savingServiceOrder.value = false
+  }
+}
+
 async function saveVehicle() {
   try {
     validateVehicleForm()
@@ -486,32 +783,111 @@ async function saveVehicle() {
     } else {
       await workshopFacade.customers.createVehicle(selectedCustomer.value.id, payload)
     }
-    await Swal.fire('Vehiculo guardado', 'El vehiculo fue registrado correctamente.', 'success')
+    await Swal.fire(
+      editingVehicleId.value ? 'Vehículo actualizado' : 'Vehículo guardado',
+      editingVehicleId.value ? 'La ficha se actualizó y quedó auditada.' : 'El vehículo fue registrado correctamente.',
+      'success',
+    )
     vehicleFormDialog.value = false
     vehicles.value = await workshopFacade.customers.vehicles(selectedCustomer.value.id)
     syncSelectedCustomerVehicleCount()
     await loadCustomers()
   } catch (error) {
-    await Swal.fire('Validacion detenida', error.message, 'warning')
+    const duplicated = error.status === 409
+    await Swal.fire(duplicated ? 'Vehículo duplicado' : 'Validación detenida', error.message, duplicated ? 'error' : 'warning')
   } finally {
     savingVehicle.value = false
   }
 }
 
-async function cancelVehicle(vehicle) {
-  const result = await Swal.fire({
-    title: 'Cancelar vehiculo',
-    text: `No se eliminara el registro; solo cambiara su estatus para placas ${vehicle.plate}.`,
-    icon: 'warning',
-    showCancelButton: true,
-    confirmButtonText: 'Cancelar vehiculo',
-    cancelButtonText: 'Regresar',
-  })
-  if (!result.isConfirmed) return
-  await workshopFacade.customers.cancelVehicle(selectedCustomer.value.id, vehicle.id)
-  vehicles.value = await workshopFacade.customers.vehicles(selectedCustomer.value.id)
-  syncSelectedCustomerVehicleCount()
-  await loadCustomers()
+async function changeVehicleStatus(vehicle, action) {
+  const activating = action === 'activar'
+  try {
+    const result = await Swal.fire({
+      title: activating ? 'Activar vehículo' : 'Desactivar vehículo',
+      text: activating
+        ? `El vehículo con placas ${vehicle.plate} volverá a estar activo.`
+        : `El vehículo con placas ${vehicle.plate} no se eliminará; conservará su historial.`,
+      input: 'textarea',
+      inputLabel: activating ? 'Motivo de activación' : 'Motivo de desactivación',
+      inputPlaceholder: 'Describe el motivo…',
+      inputValidator: (value) => (!String(value || '').trim() ? 'Captura el motivo para la auditoría.' : undefined),
+      icon: activating ? 'question' : 'warning',
+      showCancelButton: true,
+      confirmButtonText: activating ? 'Activar' : 'Desactivar',
+      cancelButtonText: 'Cancelar',
+    })
+    if (!result.isConfirmed) return
+    const payload = { reason: result.value.trim() }
+    if (activating) {
+      await workshopFacade.customers.activateVehicle(selectedCustomer.value.id, vehicle.id, payload)
+    } else {
+      await workshopFacade.customers.deactivateVehicle(selectedCustomer.value.id, vehicle.id, payload)
+    }
+    vehicles.value = await workshopFacade.customers.vehicles(selectedCustomer.value.id)
+    syncSelectedCustomerVehicleCount()
+    await loadCustomers()
+    await Swal.fire(activating ? 'Vehículo activado' : 'Vehículo desactivado', 'El cambio quedó guardado y auditado.', 'success')
+  } catch (error) {
+    await Swal.fire('No se pudo actualizar el estatus', error.message, 'warning')
+  }
+}
+
+async function openVehicleTransfer(vehicle) {
+  transferringVehicleId.value = vehicle.id
+  Object.assign(vehicleTransferForm, emptyVehicleTransferForm())
+  vehicleTransferDialog.value = true
+  await searchTransferCandidates('')
+}
+
+async function searchTransferCandidates(search = '') {
+  transferCandidatesLoading.value = true
+  try {
+    const candidates = await workshopFacade.customers.activeTransferCandidates(search)
+    transferCandidates.value = candidates.filter((customer) => customer.id !== selectedCustomer.value?.id)
+  } finally {
+    transferCandidatesLoading.value = false
+  }
+}
+
+async function transferVehicle() {
+  try {
+    if (!vehicleTransferForm.newCustomerId) throw new Error('Selecciona un nuevo dueño activo.')
+    if (!vehicleTransferForm.reason.trim()) throw new Error('Captura el motivo de la transferencia.')
+    transferringVehicle.value = true
+    const result = await Swal.fire({
+      title: 'Confirmar transferencia',
+      text: 'El dueño anterior quedará dado de baja en el historial del vehículo.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Transferir',
+      cancelButtonText: 'Cancelar',
+    })
+    if (!result.isConfirmed) return
+    await workshopFacade.customers.transferVehicle(selectedCustomer.value.id, transferringVehicleId.value, {
+      newCustomerId: vehicleTransferForm.newCustomerId,
+      reason: vehicleTransferForm.reason.trim(),
+    })
+    vehicleTransferDialog.value = false
+    vehicles.value = await workshopFacade.customers.vehicles(selectedCustomer.value.id)
+    syncSelectedCustomerVehicleCount()
+    await loadCustomers()
+    await Swal.fire('Vehículo transferido', 'La titularidad y su historial se guardaron correctamente.', 'success')
+  } catch (error) {
+    await Swal.fire('No se pudo transferir', error.message, 'warning')
+  } finally {
+    transferringVehicle.value = false
+  }
+}
+
+async function openVehicleOwnershipHistory(vehicle) {
+  vehicleOwnershipHistory.value = await workshopFacade.customers.vehicleOwnershipHistory(selectedCustomer.value.id, vehicle.id)
+  vehicleOwnershipHistoryDialog.value = true
+}
+
+async function openVehicleAuditHistory(vehicle) {
+  vehicleAuditHistory.value = await workshopFacade.customers.vehicleAuditHistory(selectedCustomer.value.id, vehicle.id)
+  vehicleAuditHistoryDialog.value = true
 }
 
 async function openStatuses() {
@@ -845,7 +1221,7 @@ function normalizePayload() {
 
 function normalizeVehiclePayload() {
   return {
-    vin: vehicleForm.vin.trim().toUpperCase(),
+    ...(editingVehicleId.value ? {} : { vin: vehicleForm.vin.trim().toUpperCase() }),
     plate: vehicleForm.plate.trim().replace(/\s+/g, '').toUpperCase(),
     make: vehicleForm.make.trim(),
     model: vehicleForm.model.trim(),
@@ -891,6 +1267,13 @@ function emptyVehicleForm() {
     color: '',
     mileage: '',
     serialNumber: '',
+  }
+}
+
+function emptyVehicleTransferForm() {
+  return {
+    newCustomerId: null,
+    reason: '',
   }
 }
 

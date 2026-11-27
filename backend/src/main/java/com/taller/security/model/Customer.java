@@ -8,6 +8,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import java.time.Instant;
@@ -82,6 +83,10 @@ public class Customer {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "created_by_user_id", nullable = false)
     private User createdBy;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "portal_user_id", unique = true)
+    private User portalUser;
 
     @Column(nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
@@ -240,6 +245,14 @@ public class Customer {
 
     public void setCreatedBy(User createdBy) {
         this.createdBy = createdBy;
+    }
+
+    public User getPortalUser() {
+        return portalUser;
+    }
+
+    public void setPortalUser(User portalUser) {
+        this.portalUser = portalUser;
     }
 
     public Instant getCreatedAt() {

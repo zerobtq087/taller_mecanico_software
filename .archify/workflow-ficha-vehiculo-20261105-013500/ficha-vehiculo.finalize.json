@@ -1,0 +1,416 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "skipped",
+  "type": "workflow",
+  "quality": "showcase",
+  "startedAt": "2026-11-06T02:47:04.257Z",
+  "specification": {
+    "path": "/home/david/Documentos/ChatGPT/taller/.archify/workflow-ficha-vehiculo-20261105-013500/candidate.json",
+    "sha256": "3395af5f4917e8d070b619ed69951b68130d667e0edcfaadeb357c0654cff71c",
+    "bytes": 3027
+  },
+  "artifact": {
+    "path": "/home/david/Documentos/ChatGPT/taller/.archify/workflow-ficha-vehiculo-20261105-013500/ficha-vehiculo.html",
+    "sha256": "41fc839d4cbd019b28c99d78031151d3d9b6f6552141633eeea88541d7985b28",
+    "bytes": 755251
+  },
+  "stages": {
+    "validate": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": null,
+      "execution": "embedded-in-deliver",
+      "command": [
+        "/usr/bin/node",
+        "/home/david/.agents/skills/archify/bin/archify.mjs",
+        "deliver",
+        "workflow",
+        "/home/david/Documentos/ChatGPT/taller/.archify/workflow-ficha-vehiculo-20261105-013500/candidate.json",
+        "/home/david/Documentos/ChatGPT/taller/.archify/workflow-ficha-vehiculo-20261105-013500/ficha-vehiculo.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "/home/david/Documentos/ChatGPT/taller",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "validate",
+        "specification": {
+          "sha256": "3395af5f4917e8d070b619ed69951b68130d667e0edcfaadeb357c0654cff71c",
+          "bytes": 3027
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        }
+      }
+    },
+    "deliver": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 765,
+      "command": [
+        "/usr/bin/node",
+        "/home/david/.agents/skills/archify/bin/archify.mjs",
+        "deliver",
+        "workflow",
+        "/home/david/Documentos/ChatGPT/taller/.archify/workflow-ficha-vehiculo-20261105-013500/candidate.json",
+        "/home/david/Documentos/ChatGPT/taller/.archify/workflow-ficha-vehiculo-20261105-013500/ficha-vehiculo.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "/home/david/Documentos/ChatGPT/taller",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "receiptId": "9d49634a-40a9-41d8-af84-c92bf7c8ecf4",
+        "ok": true,
+        "command": "deliver",
+        "type": "workflow",
+        "input": "/home/david/Documentos/ChatGPT/taller/.archify/workflow-ficha-vehiculo-20261105-013500/candidate.json",
+        "output": "/home/david/Documentos/ChatGPT/taller/.archify/workflow-ficha-vehiculo-20261105-013500/ficha-vehiculo.html",
+        "specification": {
+          "sha256": "3395af5f4917e8d070b619ed69951b68130d667e0edcfaadeb357c0654cff71c",
+          "bytes": 3027
+        },
+        "artifact": {
+          "sha256": "41fc839d4cbd019b28c99d78031151d3d9b6f6552141633eeea88541d7985b28",
+          "bytes": 755251
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        },
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      }
+    },
+    "check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 171,
+      "command": [
+        "/usr/bin/node",
+        "/home/david/.agents/skills/archify/bin/archify.mjs",
+        "check",
+        "/home/david/Documentos/ChatGPT/taller/.archify/workflow-ficha-vehiculo-20261105-013500/ficha-vehiculo.html",
+        "--require-provenance"
+      ],
+      "receipt": {
+        "ok": true,
+        "file": "/home/david/Documentos/ChatGPT/taller/.archify/workflow-ficha-vehiculo-20261105-013500/ficha-vehiculo.html",
+        "artifact": {
+          "sha256": "41fc839d4cbd019b28c99d78031151d3d9b6f6552141633eeea88541d7985b28",
+          "bytes": 755251
+        },
+        "checks": [
+          {
+            "name": "single_svg",
+            "ok": true,
+            "details": [
+              "found 1 <svg> block(s)"
+            ]
+          },
+          {
+            "name": "finite_svg",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "orthogonal_arrows",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "label_route_clearance",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_crossings",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_corridors",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "container_border_runs",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "route_rhythm",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "legend_clearance",
+            "ok": true,
+            "details": []
+          }
+        ],
+        "composition": {
+          "schemaVersion": 1,
+          "profile": "showcase",
+          "status": "pass",
+          "summary": {
+            "errors": 0,
+            "warnings": 0
+          },
+          "metrics": {
+            "properCrossings": 0,
+            "resolvedCrossovers": 0,
+            "ambiguousCorridors": 0,
+            "arrowheadCollisions": 0,
+            "containerBorderRuns": 0,
+            "labelRouteClearanceIssues": 0,
+            "labelCanvasOverflowIssues": 0,
+            "minLabelRouteClearance": 22,
+            "desktopReadabilityIssues": 0,
+            "viewportHeightIssues": 0,
+            "minProjectedNodeTextPx": 6.857142857142857,
+            "maxBends": 3,
+            "routesOverSuggestedBends": 2,
+            "maxStretch": 2.789,
+            "routesOverSuggestedStretch": 2,
+            "minSegmentPx": 16,
+            "minInteriorSegmentPx": 77,
+            "shortSegmentCount": 0,
+            "shortEndpointSegmentCount": 0,
+            "shortInteriorSegmentCount": 0,
+            "microSegmentCount": 0
+          },
+          "suggestedLimits": {
+            "bendsPerRelationship": 2,
+            "stretch": 1.35,
+            "segmentPx": 16,
+            "microSegmentPx": 8
+          },
+          "routeReview": {
+            "crossings": [],
+            "detours": [
+              {
+                "relationship": {
+                  "id": "open-form",
+                  "from": "operator",
+                  "to": "form",
+                  "label": "editar o cambiar estatus",
+                  "collectionIndex": 2,
+                  "artifactIndex": 3
+                },
+                "bends": 3,
+                "stretch": 1.112
+              },
+              {
+                "relationship": {
+                  "id": "persist-audit",
+                  "from": "service",
+                  "to": "audit",
+                  "label": "guardar ficha y auditar",
+                  "collectionIndex": 3,
+                  "artifactIndex": 4
+                },
+                "bends": 2,
+                "stretch": 2.789
+              },
+              {
+                "relationship": {
+                  "id": "success",
+                  "from": "audit",
+                  "to": "updated",
+                  "label": "respuesta actualizada",
+                  "collectionIndex": 4,
+                  "artifactIndex": 5
+                },
+                "bends": 3,
+                "stretch": 1.891,
+                "directCorridorBlockers": [
+                  {
+                    "id": "service",
+                    "label": "VehicleService",
+                    "box": [
+                      741.5999999999999,
+                      341,
+                      140,
+                      52
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "leadingSpace": {
+            "measured": false,
+            "reviewSuggested": false
+          },
+          "desktopReadability": {
+            "budgetBasis": "legacy-930",
+            "readerContract": "declared-wide-v1",
+            "availableDiagramWidth": 930,
+            "actualBudgetPx": 930,
+            "limit": "legacy",
+            "requestedTargetPx": null,
+            "requestedTargetMet": null,
+            "hardFloorPx": 6,
+            "hardFloorMet": true,
+            "minimumOwner": {
+              "kind": "edge",
+              "id": "api-service",
+              "from": "api",
+              "to": "service"
+            },
+            "minimumSourceTextPx": 8,
+            "minimumProjectedTextPx": 6.857142857142857,
+            "semanticTextCount": 13
+          },
+          "issues": []
+        },
+        "provenance": "current",
+        "deliveryReceiptId": "9d49634a-40a9-41d8-af84-c92bf7c8ecf4"
+      }
+    },
+    "browser-check": {
+      "status": "skipped",
+      "exitCode": 2,
+      "durationMs": 15,
+      "command": [
+        "/usr/bin/node",
+        "/home/david/.agents/skills/archify/bin/archify.mjs",
+        "browser-check",
+        "/home/david/Documentos/ChatGPT/taller/.archify/workflow-ficha-vehiculo-20261105-013500/ficha-vehiculo.html",
+        "--json",
+        "--require-provenance"
+      ],
+      "execution": "in-process",
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "browser-check",
+        "evidenceKind": "automated-browser",
+        "status": "skipped",
+        "visualReview": "not-requested",
+        "provenance": "current",
+        "deliveryReceiptId": "9d49634a-40a9-41d8-af84-c92bf7c8ecf4",
+        "artifact": {
+          "path": "/home/david/Documentos/ChatGPT/taller/.archify/workflow-ficha-vehiculo-20261105-013500/ficha-vehiculo.html",
+          "sha256": "41fc839d4cbd019b28c99d78031151d3d9b6f6552141633eeea88541d7985b28",
+          "bytes": 755251
+        },
+        "state": {
+          "detail": "read",
+          "motion": "still"
+        },
+        "chrome": {
+          "status": "unavailable",
+          "executable": null
+        },
+        "diagnostics": [
+          {
+            "code": "viewer/chrome-unavailable",
+            "severity": "warning",
+            "message": "Chrome or Chromium is unavailable. Set ARCHIFY_CHROME to its executable path.",
+            "subject": {
+              "artifact": "/home/david/Documentos/ChatGPT/taller/.archify/workflow-ficha-vehiculo-20261105-013500/ficha-vehiculo.html"
+            },
+            "evidence": {
+              "executable": null
+            },
+            "supportedFixes": [
+              "set ARCHIFY_CHROME to a Chrome or Chromium executable and rerun browser-check"
+            ]
+          }
+        ],
+        "containment": {
+          "status": "skipped",
+          "policy": "fit-or-reader-declared-readable-vertical-scroll",
+          "viewports": []
+        },
+        "themeStates": {
+          "status": "skipped",
+          "viewports": []
+        },
+        "readability": {
+          "status": "skipped",
+          "minimumProjectedNodeTextPx": 6,
+          "viewports": []
+        },
+        "viewerChrome": {
+          "status": "skipped",
+          "viewports": []
+        },
+        "captures": {
+          "status": "not-requested",
+          "screenshots": [],
+          "contactSheet": null
+        },
+        "sidecars": {
+          "receipt": "ficha-vehiculo.browser-check.json",
+          "files": []
+        },
+        "error": "Chrome or Chromium is unavailable. Set ARCHIFY_CHROME to its executable path."
+      }
+    }
+  },
+  "diagnostics": [
+    {
+      "code": "viewer/chrome-unavailable",
+      "severity": "warning",
+      "message": "Chrome or Chromium is unavailable. Set ARCHIFY_CHROME to its executable path.",
+      "subject": {
+        "artifact": "/home/david/Documentos/ChatGPT/taller/.archify/workflow-ficha-vehiculo-20261105-013500/ficha-vehiculo.html"
+      },
+      "evidence": {
+        "executable": null
+      },
+      "supportedFixes": [
+        "set ARCHIFY_CHROME to a Chrome or Chromium executable and rerun browser-check"
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "/home/david/Documentos/ChatGPT/taller/.archify/workflow-ficha-vehiculo-20261105-013500/ficha-vehiculo.finalize.json",
+    "summaryReceipt": "/home/david/Documentos/ChatGPT/taller/.archify/workflow-ficha-vehiculo-20261105-013500/ficha-vehiculo.finalize-summary.json",
+    "browserCheckReceipt": "/home/david/Documentos/ChatGPT/taller/.archify/workflow-ficha-vehiculo-20261105-013500/ficha-vehiculo.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "browser-check",
+  "finishedAt": "2026-11-06T02:47:05.356Z",
+  "durationMs": 1098,
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.0.1",
+    "availableVersion": "3.2.0",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.2.0",
+    "severity": "normal",
+    "checkedAt": "2026-11-05T06:16:51.415Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.0.1 → 3.2.0. A previous check at 2026-11-05T06:16:51.415Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.2.0. The installed Skill has not changed; ask to snooze or ignore this reminder.",
+    "eventKey": "archify@sha256:70e210265c59f24dcbdf2a502ff671104b5454e7ee7d3554aecd86bad32384f5"
+  }
+}

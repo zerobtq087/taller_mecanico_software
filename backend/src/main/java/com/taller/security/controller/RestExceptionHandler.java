@@ -1,5 +1,8 @@
 package com.taller.security.controller;
 
+import com.taller.security.service.VehicleDuplicateException;
+import com.taller.security.service.VehicleNotFoundException;
+import com.taller.security.service.TooManyLoginAttemptsException;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,9 +21,30 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class RestExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(RestExceptionHandler.class);
 
-    @ExceptionHandler({IllegalArgumentException.class, BadCredentialsException.class})
+    @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, String>> badRequest(RuntimeException exception) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", exception.getMessage()));
+    }
+
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<Map<String, String>> invalidCredentials(BadCredentialsException exception) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("error", "Correo o contraseña inválidos"));
+    }
+
+    @ExceptionHandler(TooManyLoginAttemptsException.class)
+    public ResponseEntity<Map<String, String>> tooManyLoginAttempts(TooManyLoginAttemptsException exception) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("error", exception.getMessage()));
+    }
+
+    @ExceptionHandler(VehicleDuplicateException.class)
+    public ResponseEntity<Map<String, String>> vehicleDuplicate(VehicleDuplicateException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", exception.getMessage()));
+    }
+
+    @ExceptionHandler(VehicleNotFoundException.class)
+    public ResponseEntity<Map<String, String>> vehicleNotFound(VehicleNotFoundException exception) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", exception.getMessage()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -87,6 +111,6 @@ public class RestExceptionHandler {
     public ResponseEntity<Map<String, String>> generic(Exception exception) {
         log.error("Error no controlado", exception);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("error", "Error interno del servidor. Revisa los logs del backend."));
+                .body(Map.of("error", "Ocurrio un error interno del servidor."));
     }
 }

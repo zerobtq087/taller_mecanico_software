@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "586f8423-2ada-4bf9-afcb-9fb6d848b191",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/home/david/Documentos/ChatGPT/taller/.archify/architecture-consulta-vehiculos-20261105-001000/candidate.json",
+  "output": "/home/david/Documentos/ChatGPT/taller/.archify/architecture-consulta-vehiculos-20261105-001000/consulta-vehiculos.html",
+  "specification": {
+    "sha256": "b985ed36b54c2d0e4bb32abc5e6ed0cf486a26a2664c9a32cd5419d21c90b9b7",
+    "bytes": 3890
+  },
+  "artifact": {
+    "sha256": "6b2bfc842db7b78fa71ef0f639e8d35b396534c3e9eb88ce8fe492dd4b7bbdd1",
+    "bytes": 761755
+  }
+}

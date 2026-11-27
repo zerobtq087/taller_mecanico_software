@@ -14,7 +14,7 @@ public final class AuthDtos {
     public record RegisterRequest(
             @NotBlank @Size(max = 120) String name,
             @NotBlank @Email @Size(max = 180) String email,
-            @NotBlank @Size(min = 8, max = 120) String password
+            @NotBlank @Size(min = 12, max = 120) String password
     ) {
     }
 
@@ -29,13 +29,13 @@ public final class AuthDtos {
 
     public record ResetPasswordRequest(
             @NotBlank String token,
-            @NotBlank @Size(min = 8, max = 120) String newPassword
+            @NotBlank @Size(min = 12, max = 120) String newPassword
     ) {
     }
 
     public record ChangePasswordRequest(
             @NotBlank String currentPassword,
-            @NotBlank @Size(min = 8, max = 120) String newPassword
+            @NotBlank @Size(min = 12, max = 120) String newPassword
     ) {
     }
 

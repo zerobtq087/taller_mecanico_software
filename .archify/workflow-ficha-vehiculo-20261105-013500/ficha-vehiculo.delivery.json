@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "9d49634a-40a9-41d8-af84-c92bf7c8ecf4",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "/home/david/Documentos/ChatGPT/taller/.archify/workflow-ficha-vehiculo-20261105-013500/candidate.json",
+  "output": "/home/david/Documentos/ChatGPT/taller/.archify/workflow-ficha-vehiculo-20261105-013500/ficha-vehiculo.html",
+  "specification": {
+    "sha256": "3395af5f4917e8d070b619ed69951b68130d667e0edcfaadeb357c0654cff71c",
+    "bytes": 3027
+  },
+  "artifact": {
+    "sha256": "41fc839d4cbd019b28c99d78031151d3d9b6f6552141633eeea88541d7985b28",
+    "bytes": 755251
+  }
+}

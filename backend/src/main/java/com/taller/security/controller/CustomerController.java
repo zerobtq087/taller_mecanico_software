@@ -3,10 +3,13 @@ package com.taller.security.controller;
 import com.taller.security.dto.CustomerDtos.CustomerRequest;
 import com.taller.security.dto.CustomerDtos.CustomerResponse;
 import com.taller.security.dto.CustomerDtos.CustomerUpdateRequest;
+import com.taller.security.dto.CustomerDtos.CustomerOptionResponse;
+import com.taller.security.dto.CustomerDtos.LinkPortalUserRequest;
 import com.taller.security.facade.CustomerFacade;
 import jakarta.validation.Valid;
 import java.security.Principal;
 import java.util.Map;
+import java.util.List;
 import java.util.Set;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -22,6 +25,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -67,6 +71,16 @@ public class CustomerController {
     }
 
     /**
+     * Busca clientes activos por nombre para elegir un nuevo propietario de vehiculo.
+     */
+    @GetMapping("/activos")
+    public List<CustomerOptionResponse> findActiveTransferCandidates(
+            @RequestParam(defaultValue = "") String search
+    ) {
+        return customerFacade.findActiveTransferCandidates(search);
+    }
+
+    /**
      * Edita los datos del cliente y permite cambiar su lista de talleres asociados.
      */
     @PutMapping(path = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -95,6 +109,11 @@ public class CustomerController {
     @PreAuthorize("hasRole('GERENTE')")
     public CustomerResponse enableCustomer(@PathVariable Long id) {
         return customerFacade.enableCustomer(id);
+    }
+
+    @PatchMapping("/{id}/portal-user")
+    public CustomerResponse linkPortalUser(@PathVariable Long id, @Valid @RequestBody LinkPortalUserRequest request) {
+        return customerFacade.linkPortalUser(id, request);
     }
 
     private String resolveSortField(String requested) {

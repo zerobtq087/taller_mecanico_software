@@ -51,17 +51,12 @@ Las credenciales locales van en `.env`, que no debe subirse a Git. La plantilla 
 | `MYSQL_USER` / `MYSQL_PASSWORD` | Usuario de aplicacion creado por MySQL. |
 | `DB_HOST`, `DB_PORT`, `DB_NAME` | Conexion JDBC del backend. |
 | `DB_USERNAME`, `DB_PASSWORD` | Credenciales usadas por Spring Boot. |
-| `JWT_SECRET` | Secreto para firmar JWT. |
+| `JWT_SECRET` | Secreto real de al menos 32 caracteres para cifrar sesiones JWE. |
 | `ADMIN_INITIAL_EMAIL`, `ADMIN_INITIAL_PASSWORD` | Usuario administrador inicial. |
 
-Usuario local inicial de desarrollo:
-
-```text
-Correo: admin@taller.local
-Contrasena: Admin12345!
-```
-
-Cambia esa contrasena antes de usar el sistema fuera de desarrollo.
+No existen credenciales predeterminadas. Para crear el primer administrador, define
+`ADMIN_INITIAL_ENABLED=true`, `ADMIN_INITIAL_NAME`, `ADMIN_INITIAL_EMAIL` y una
+`ADMIN_INITIAL_PASSWORD` única de al menos 12 caracteres antes del primer arranque.
 
 ## Base de datos con Docker
 

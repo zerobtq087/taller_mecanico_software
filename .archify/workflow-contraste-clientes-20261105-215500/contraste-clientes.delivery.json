@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "e4363912-fc0c-446d-9ad5-9a60d3b49948",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "/home/david/Documentos/ChatGPT/taller/.archify/workflow-contraste-clientes-20261105-215500/candidate.json",
+  "output": "/home/david/Documentos/ChatGPT/taller/.archify/workflow-contraste-clientes-20261105-215500/contraste-clientes.html",
+  "specification": {
+    "sha256": "c7684606a3026577061436a8ce2bff6125183a9fd8502d3ac2da2b34bf95ad12",
+    "bytes": 3201
+  },
+  "artifact": {
+    "sha256": "741946054bd6c207287abe4665d03222984a6fcb4a2c2d2e8cc6122298019dae",
+    "bytes": 751815
+  }
+}

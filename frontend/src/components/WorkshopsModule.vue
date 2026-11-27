@@ -19,8 +19,8 @@
       </v-card>
     </div>
 
-    <v-dialog v-model="dialog" max-width="920">
-      <v-card class="dialog-card">
+    <v-dialog v-model="dialog" max-width="920" aria-label="Formulario de taller">
+      <v-card class="dialog-card dialog-card--form">
         <v-card-title>{{ editingId ? 'Editar taller' : 'Nuevo taller' }}</v-card-title>
         <v-card-text>
           <v-form class="data-form" @submit.prevent="saveWorkshop">

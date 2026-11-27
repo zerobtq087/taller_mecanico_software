@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "command": "deliver",
+  "status": "pending",
+  "receiptId": "30130a16-61cc-48f8-880c-9f9088b5c7af",
+  "input": "/home/david/Documentos/ChatGPT/taller/.archify/workflow-correcciones-zap-20261108-144500/candidate.json",
+  "output": "/home/david/Documentos/ChatGPT/taller/.archify/workflow-correcciones-zap-20261108-144500/correcciones-zap.html"
+}

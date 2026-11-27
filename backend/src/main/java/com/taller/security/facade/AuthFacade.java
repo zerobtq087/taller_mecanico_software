@@ -4,6 +4,8 @@ import com.taller.security.dto.AuthDtos;
 import com.taller.security.dto.AuthDtos.UserResponse;
 import com.taller.security.model.Role;
 import com.taller.security.service.AuthService;
+import com.taller.security.dto.UserDtos.AdminPasswordResetRequest;
+import com.taller.security.dto.UserDtos.UpdateUserRequest;
 import java.util.List;
 import java.util.Set;
 import org.springframework.security.core.Authentication;
@@ -34,8 +36,8 @@ public class AuthFacade {
     /**
      * Lista usuarios para administracion sin exponer el repository a la capa REST.
      */
-    public List<UserResponse> listUsers() {
-        return authService.listUsers();
+    public List<UserResponse> listUsers(Authentication actor) {
+        return authService.listUsers(actor);
     }
 
     /**
@@ -43,6 +45,14 @@ public class AuthFacade {
      */
     public UserResponse updateRoles(Long id, Set<Role> roles) {
         return authService.updateRoles(id, roles);
+    }
+
+    public UserResponse updateUser(Long id, UpdateUserRequest request, Authentication actor) {
+        return authService.updateUser(id, request, actor);
+    }
+
+    public void resetPasswordByAdministrator(Long id, AdminPasswordResetRequest request, Authentication actor) {
+        authService.resetPasswordByAdministrator(id, request, actor);
     }
 
     /**

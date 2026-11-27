@@ -2,6 +2,7 @@ package com.taller.security.repository;
 
 import com.taller.security.model.Customer;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -17,6 +18,8 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
     Optional<Customer> findByCurp(String curp);
 
     Optional<Customer> findByRfc(String rfc);
+
+    Optional<Customer> findByPortalUserEmail(String email);
 
     @Query("""
             select distinct c from Customer c
@@ -57,4 +60,14 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
             where cw.workshop.id in :workshopIds
             """)
     Page<Customer> findByWorkshopIds(@Param("workshopIds") Collection<Long> workshopIds, Pageable pageable);
+
+    @Query("""
+            select c from Customer c
+            join c.status s
+            where s.strValor = 'ACTIVO'
+              and lower(concat(c.firstName, ' ', c.lastName, ' ', c.secondLastName))
+                  like lower(concat('%', :search, '%'))
+            order by c.firstName asc, c.lastName asc, c.id asc
+            """)
+    List<Customer> findActiveForVehicleTransfer(@Param("search") String search, Pageable pageable);
 }

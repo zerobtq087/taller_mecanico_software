@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "workflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "/home/david/Documentos/ChatGPT/taller/.archify/workflow-contraste-clientes-20261105-215500/candidate.json",
+    "sha256": "c7684606a3026577061436a8ce2bff6125183a9fd8502d3ac2da2b34bf95ad12",
+    "bytes": 3201
+  },
+  "artifact": {
+    "path": "/home/david/Documentos/ChatGPT/taller/.archify/workflow-contraste-clientes-20261105-215500/contraste-clientes.html",
+    "sha256": "4670fce5dcf93491e02b117d44e0e10e7b70c3959ed8b9fbc91b0bc1cb2de3d5",
+    "bytes": 751815
+  },
+  "gates": {
+    "validate": "not-run",
+    "deliver": "fail",
+    "check": "not-run",
+    "browser-check": "not-run"
+  },
+  "failedStage": "deliver",
+  "diagnostics": [
+    {
+      "code": "finalize/stage-failure",
+      "severity": "error",
+      "message": "The deliver stage did not complete successfully.",
+      "subject": {
+        "stage": "deliver"
+      },
+      "evidence": {
+        "exitCode": 1,
+        "reason": "Command failed: /usr/bin/node /home/david/.agents/skills/archify/bin/archify.mjs deliver workflow /home/david/Documentos/ChatGPT/taller/.archify/workflow-contraste-clientes-20261105-215500/candidate.json /home/david/Documentos/ChatGPT/taller/.archify/workflow-contraste-clientes-20261105-215500/contraste-clientes.html --quality showcase --repo-root /home/david/Documentos/ChatGPT/taller --json\n"
+      },
+      "supportedFixes": [
+        "use the compact finalize summary to repair the named subject in place, then rerun finalize once"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/home/david/Documentos/ChatGPT/taller/.archify/workflow-contraste-clientes-20261105-215500/review-2/contraste-clientes.finalize.json",
+    "summaryReceipt": "/home/david/Documentos/ChatGPT/taller/.archify/workflow-contraste-clientes-20261105-215500/review-2/contraste-clientes.finalize-summary.json"
+  },
+  "update": {
+    "status": "unavailable",
+    "installedVersion": null,
+    "availableVersion": null,
+    "releaseNotes": null,
+    "checkedAt": null,
+    "source": null,
+    "noticeRequired": false,
+    "noticeText": null,
+    "reason": "check-failed"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 498
+}

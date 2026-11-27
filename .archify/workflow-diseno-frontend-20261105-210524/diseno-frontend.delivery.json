@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "bea36b2a-0422-413f-b760-f01b04acb99e",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "/home/david/Documentos/ChatGPT/taller/.archify/workflow-diseno-frontend-20261105-210524/candidate.json",
+  "output": "/home/david/Documentos/ChatGPT/taller/.archify/workflow-diseno-frontend-20261105-210524/diseno-frontend.html",
+  "specification": {
+    "sha256": "c7ffc9088a6d05a64ab6085725eca08c51a2df7f819e5879ce5e23578e3a7f21",
+    "bytes": 3765
+  },
+  "artifact": {
+    "sha256": "ac22d994fa551bf62949ae461f62710b97569e8ea32df8df13d5d17f8a62ba09",
+    "bytes": 752210
+  }
+}

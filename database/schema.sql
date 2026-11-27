@@ -10,6 +10,8 @@ CREATE TABLE IF NOT EXISTS users (
   enabled BOOLEAN NOT NULL DEFAULT TRUE,
   password_reset_token VARCHAR(96) NULL,
   password_reset_expires_at TIMESTAMP NULL,
+  session_version BIGINT NOT NULL DEFAULT 0,
+  password_changed_at TIMESTAMP NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uk_users_email (email),
@@ -95,12 +97,14 @@ CREATE TABLE IF NOT EXISTS customers (
   postal_code CHAR(5) NOT NULL,
   photo_path VARCHAR(260) NULL,
   status_id BIGINT NOT NULL DEFAULT 1,
+  portal_user_id BIGINT NULL,
   created_by_user_id BIGINT NOT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uk_customers_email (email),
   UNIQUE KEY uk_customers_curp (curp),
   UNIQUE KEY uk_customers_rfc (rfc),
+  UNIQUE KEY uk_customers_portal_user (portal_user_id),
   KEY idx_customers_created_by_user_id (created_by_user_id),
   KEY idx_customers_status_id (status_id),
   CONSTRAINT fk_customers_created_by_user
@@ -108,7 +112,10 @@ CREATE TABLE IF NOT EXISTS customers (
     ON DELETE RESTRICT,
   CONSTRAINT fk_customers_status
     FOREIGN KEY (status_id) REFERENCES status_catalog (id)
-    ON DELETE RESTRICT
+    ON DELETE RESTRICT,
+  CONSTRAINT fk_customers_portal_user
+    FOREIGN KEY (portal_user_id) REFERENCES users (id)
+    ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS customer_workshop (
@@ -212,6 +219,106 @@ CREATE TABLE IF NOT EXISTS vehicles (
     FOREIGN KEY (status_id) REFERENCES status_catalog (id)
     ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS vehicle_ownership_history (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  vehicle_id BIGINT NOT NULL,
+  customer_id BIGINT NOT NULL,
+  ownership_status VARCHAR(20) NOT NULL DEFAULT 'ACTIVO',
+  assigned_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  released_at TIMESTAMP NULL,
+  release_reason VARCHAR(300) NULL,
+  assigned_by_user_id BIGINT NOT NULL,
+  released_by_user_id BIGINT NULL,
+  PRIMARY KEY (id),
+  KEY idx_vehicle_ownership_history_vehicle (vehicle_id, assigned_at),
+  KEY idx_vehicle_ownership_history_current (vehicle_id, released_at),
+  KEY idx_vehicle_ownership_history_customer (customer_id),
+  CONSTRAINT fk_vehicle_ownership_history_vehicle
+    FOREIGN KEY (vehicle_id) REFERENCES vehicles (id)
+    ON DELETE RESTRICT,
+  CONSTRAINT fk_vehicle_ownership_history_customer
+    FOREIGN KEY (customer_id) REFERENCES customers (id)
+    ON DELETE RESTRICT,
+  CONSTRAINT fk_vehicle_ownership_history_assigned_by
+    FOREIGN KEY (assigned_by_user_id) REFERENCES users (id)
+    ON DELETE RESTRICT,
+  CONSTRAINT fk_vehicle_ownership_history_released_by
+    FOREIGN KEY (released_by_user_id) REFERENCES users (id)
+    ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Auditoría inmutable de edición, desactivación y activación de la ficha vehicular.
+-- No referencia ni altera información histórica de órdenes de servicio.
+CREATE TABLE IF NOT EXISTS vehicle_audits (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  vehicle_id BIGINT NOT NULL,
+  action VARCHAR(30) NOT NULL,
+  before_snapshot TEXT NOT NULL,
+  after_snapshot TEXT NOT NULL,
+  reason VARCHAR(300) NULL,
+  performed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  performed_by_user_id BIGINT NOT NULL,
+  PRIMARY KEY (id),
+  KEY idx_vehicle_audits_vehicle_date (vehicle_id, performed_at),
+  KEY idx_vehicle_audits_actor (performed_by_user_id),
+  CONSTRAINT fk_vehicle_audits_vehicle
+    FOREIGN KEY (vehicle_id) REFERENCES vehicles (id)
+    ON DELETE RESTRICT,
+  CONSTRAINT fk_vehicle_audits_performed_by
+    FOREIGN KEY (performed_by_user_id) REFERENCES users (id)
+    ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS service_orders (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  customer_id BIGINT NOT NULL,
+  vehicle_id BIGINT NOT NULL,
+  workshop_id BIGINT NOT NULL,
+  assigned_mechanic_id BIGINT NOT NULL,
+  created_by_user_id BIGINT NOT NULL,
+  reported_issue VARCHAR(600) NOT NULL,
+  status VARCHAR(30) NOT NULL DEFAULT 'ABIERTA',
+  opened_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  closed_at TIMESTAMP NULL,
+  PRIMARY KEY (id),
+  KEY idx_service_orders_mechanic_updated (assigned_mechanic_id, updated_at),
+  KEY idx_service_orders_customer_updated (customer_id, updated_at),
+  KEY idx_service_orders_vehicle (vehicle_id),
+  KEY idx_service_orders_workshop_status (workshop_id, status),
+  CONSTRAINT fk_service_orders_customer FOREIGN KEY (customer_id) REFERENCES customers (id) ON DELETE RESTRICT,
+  CONSTRAINT fk_service_orders_vehicle FOREIGN KEY (vehicle_id) REFERENCES vehicles (id) ON DELETE RESTRICT,
+  CONSTRAINT fk_service_orders_workshop FOREIGN KEY (workshop_id) REFERENCES workshops (id) ON DELETE RESTRICT,
+  CONSTRAINT fk_service_orders_mechanic FOREIGN KEY (assigned_mechanic_id) REFERENCES users (id) ON DELETE RESTRICT,
+  CONSTRAINT fk_service_orders_created_by FOREIGN KEY (created_by_user_id) REFERENCES users (id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS service_order_faults (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  service_order_id BIGINT NOT NULL,
+  description VARCHAR(500) NOT NULL,
+  diagnosis VARCHAR(1000) NULL,
+  status VARCHAR(30) NOT NULL DEFAULT 'REPORTADA',
+  reported_by_user_id BIGINT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_service_order_faults_order_date (service_order_id, created_at),
+  CONSTRAINT fk_service_order_faults_order FOREIGN KEY (service_order_id) REFERENCES service_orders (id) ON DELETE RESTRICT,
+  CONSTRAINT fk_service_order_faults_reported_by FOREIGN KEY (reported_by_user_id) REFERENCES users (id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Conserva una titularidad inicial para vehiculos registrados antes de este historial.
+INSERT INTO vehicle_ownership_history (
+  vehicle_id, customer_id, ownership_status, assigned_at, assigned_by_user_id
+)
+SELECT v.id, v.customer_id, 'ACTIVO', v.created_at, c.created_by_user_id
+FROM vehicles v
+JOIN customers c ON c.id = v.customer_id
+WHERE NOT EXISTS (
+  SELECT 1 FROM vehicle_ownership_history h WHERE h.vehicle_id = v.id
+);
 
 -- Migracion fase 03 para instalaciones con customers.workshop_id y columnas antiguas.
 -- Ejecuta este bloque solo si tu base ya tenia datos antes de esta fase.
@@ -388,6 +495,48 @@ DELIMITER ;
 
 CALL migrate_phase03_customers();
 DROP PROCEDURE migrate_phase03_customers;
+
+-- Migración no destructiva de seguridad y portal de cliente para instalaciones existentes.
+DROP PROCEDURE IF EXISTS migrate_phase04_security_operations;
+DELIMITER $$
+CREATE PROCEDURE migrate_phase04_security_operations()
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = DATABASE() AND table_name = 'users' AND column_name = 'session_version'
+  ) THEN
+    ALTER TABLE users ADD COLUMN session_version BIGINT NOT NULL DEFAULT 0;
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = DATABASE() AND table_name = 'users' AND column_name = 'password_changed_at'
+  ) THEN
+    ALTER TABLE users ADD COLUMN password_changed_at TIMESTAMP NULL;
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = DATABASE() AND table_name = 'customers' AND column_name = 'portal_user_id'
+  ) THEN
+    ALTER TABLE customers ADD COLUMN portal_user_id BIGINT NULL;
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.statistics
+    WHERE table_schema = DATABASE() AND table_name = 'customers' AND index_name = 'uk_customers_portal_user'
+  ) THEN
+    ALTER TABLE customers ADD UNIQUE KEY uk_customers_portal_user (portal_user_id);
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.table_constraints
+    WHERE constraint_schema = DATABASE() AND table_name = 'customers' AND constraint_name = 'fk_customers_portal_user'
+  ) THEN
+    ALTER TABLE customers ADD CONSTRAINT fk_customers_portal_user
+      FOREIGN KEY (portal_user_id) REFERENCES users (id) ON DELETE SET NULL;
+  END IF;
+END$$
+DELIMITER ;
+
+CALL migrate_phase04_security_operations();
+DROP PROCEDURE migrate_phase04_security_operations;
 
 -- Las contrasenas se guardan con BCrypt: hash + salt unico por password.
 -- El catalogo postal se carga de forma local desde database/sepomex_data.sql.

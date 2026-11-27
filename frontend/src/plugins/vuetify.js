@@ -28,6 +28,19 @@ export default createVuetify({
           success: '#22c55e',
         },
       },
+      tallerLight: {
+        dark: false,
+        colors: {
+          background: '#eff6ff',
+          surface: '#ffffff',
+          primary: '#2563eb',
+          secondary: '#0e7490',
+          accent: '#16a34a',
+          error: '#dc2626',
+          warning: '#d97706',
+          success: '#16a34a',
+        },
+      },
     },
   },
 })

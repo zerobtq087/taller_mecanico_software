@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "e299737d-ada1-4de0-9d23-0965e55c91a1",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/home/david/Documentos/ChatGPT/taller/.archify/architecture-consulta-vehiculos-segura-20261105-012500/candidate.json",
+  "output": "/home/david/Documentos/ChatGPT/taller/.archify/architecture-consulta-vehiculos-segura-20261105-012500/consulta-vehiculos-segura.html",
+  "specification": {
+    "sha256": "61b4e6556b0967a415d67d324f0d550931934ac244cb083a2e85519df46b481e",
+    "bytes": 2862
+  },
+  "artifact": {
+    "sha256": "c0a474a0106c411123388317c7ae07f612f777968dab21bd9ccfebe17205315b",
+    "bytes": 758267
+  }
+}

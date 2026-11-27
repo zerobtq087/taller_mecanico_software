@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "skills": {
+    "securecoder-advise": {
+      "source": "nerdy-krishna/securecoder",
+      "sourceType": "github",
+      "skillPath": "skills/security/securecoder-advise/SKILL.md",
+      "computedHash": "32e4fccfdfcd2a34920325242e5759d5b12b0263fb8dea5731b686a351560f27"
+    },
+    "securecoder-build": {
+      "source": "nerdy-krishna/securecoder",
+      "sourceType": "github",
+      "skillPath": "skills/security/securecoder-build/SKILL.md",
+      "computedHash": "d72a7d00bafa23168e0b136dea0db5cf1db664df125a86aba58151267fdf52d4"
+    },
+    "securecoder-fix": {
+      "source": "nerdy-krishna/securecoder",
+      "sourceType": "github",
+      "skillPath": "skills/security/securecoder-fix/SKILL.md",
+      "computedHash": "38553fb6697dda005d5a54a59ebd476bc8dd90f30a5e9c51aa50f78ebe3b8473"
+    },
+    "securecoder-review": {
+      "source": "nerdy-krishna/securecoder",
+      "sourceType": "github",
+      "skillPath": "skills/security/securecoder-review/SKILL.md",
+      "computedHash": "bae5461cbf9ab7e5af84bd069b613aa2f093565abaa54a3d84774e6214f52e9e"
+    },
+    "securecoder-scan": {
+      "source": "nerdy-krishna/securecoder",
+      "sourceType": "github",
+      "skillPath": "skills/security/securecoder-scan/SKILL.md",
+      "computedHash": "2fdedaee2a16bca1d2c50cae21accafb921e3f365398ed09812a889b37f05b4f"
+    },
+    "securecoder-secure": {
+      "source": "nerdy-krishna/securecoder",
+      "sourceType": "github",
+      "skillPath": "skills/security/securecoder-secure/SKILL.md",
+      "computedHash": "2d4b1c0fbe7092d2dd49e02ca45c8cb2ce2bb006acddd0217121dd05748e75e5"
+    },
+    "securecoder-setup": {
+      "source": "nerdy-krishna/securecoder",
+      "sourceType": "github",
+      "skillPath": "skills/security/securecoder-setup/SKILL.md",
+      "computedHash": "42cdd0e2807ec6291112f33f90547e12b8304848a1e1040279dea8696c9048be"
+    },
+    "securecoder-suppress": {
+      "source": "nerdy-krishna/securecoder",
+      "sourceType": "github",
+      "skillPath": "skills/security/securecoder-suppress/SKILL.md",
+      "computedHash": "8278b7cf4427a403abe5cb730c4ae4360911f782e09f8d90351666b1f51a79f2"
+    },
+    "securecoder-update": {
+      "source": "nerdy-krishna/securecoder",
+      "sourceType": "github",
+      "skillPath": "skills/security/securecoder-update/SKILL.md",
+      "computedHash": "ef515856543fa6c8edcf8064e69585d47bfefbddfaa139eefa5ca8120f2f2fc7"
+    }
+  }
+}
