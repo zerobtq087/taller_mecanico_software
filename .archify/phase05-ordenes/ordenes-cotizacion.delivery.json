@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "f90b5ac9-c9ba-46dc-9433-0ed7cfab455e",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "/home/david/Documentos/ChatGPT/taller/.archify/phase05-ordenes/candidate.json",
+  "output": "/home/david/Documentos/ChatGPT/taller/.archify/phase05-ordenes/ordenes-cotizacion.html",
+  "specification": {
+    "sha256": "c0543565a89321a960b0ce4eff92327a0d3980e05210193fde7da7e2b18830b3",
+    "bytes": 4211
+  },
+  "artifact": {
+    "sha256": "67d6e49b45754206388608234d5905440dda16b9d93f06056a529e0e52a0f606",
+    "bytes": 766413
+  }
+}

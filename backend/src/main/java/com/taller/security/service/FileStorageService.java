@@ -52,6 +52,14 @@ public class FileStorageService {
         return saveImage(file, "customers", "No se pudo guardar la foto del cliente");
     }
 
+    /** Guarda evidencia de recepción de una orden en Cloudinary o disco local. */
+    public String saveOrderPhoto(MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("Selecciona una foto de la orden");
+        }
+        return saveImage(file, "service-orders", "No se pudo guardar la foto de la orden");
+    }
+
     private String saveImage(MultipartFile file, String folder, String errorMessage) {
         validateImage(file);
         if (cloudinary != null) {

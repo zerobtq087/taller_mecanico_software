@@ -36,6 +36,24 @@ async function request(path, options = {}, skipCsrf = false) {
   return response.json()
 }
 
+async function download(path, filename) {
+  let response
+  try {
+    response = await fetch(`${API_URL}${path}`, { credentials: 'include' })
+  } catch (cause) {
+    throw new Error(`No se pudo conectar con el backend en ${API_URL}. Verifica que Spring Boot este activo.`)
+  }
+  if (!response.ok) throw new Error(`No se pudo descargar el PDF (${response.status})`)
+  const url = URL.createObjectURL(await response.blob())
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = filename
+  document.body.appendChild(anchor)
+  anchor.click()
+  anchor.remove()
+  URL.revokeObjectURL(url)
+}
+
 export const api = {
   login(payload) {
     return request('/auth/login', { method: 'POST', body: JSON.stringify(payload) })
@@ -93,6 +111,17 @@ export const api = {
   createServiceOrder(payload) {
     return request('/secretaria/ordenes', { method: 'POST', body: JSON.stringify(payload) })
   },
+  listServiceOrders(params = {}) { return request(`/secretaria/ordenes${toQuery(params)}`) },
+  getServiceOrder(id) { return request(`/secretaria/ordenes/${id}`) },
+  serviceOrderHistory(id) { return request(`/secretaria/ordenes/${id}/historial`) },
+  updateServiceOrder(id, payload) { return request(`/secretaria/ordenes/${id}`, { method: 'PUT', body: JSON.stringify(payload) }) },
+  assignServiceOrder(id, mechanicUserId) { return request(`/secretaria/ordenes/${id}/asignar`, { method: 'PATCH', body: JSON.stringify({ mechanicUserId }) }) },
+  startServiceOrderDiagnosis(id) { return request(`/secretaria/ordenes/${id}/diagnostico`, { method: 'PATCH' }) },
+  uploadServiceOrderPhoto(id, photo) { const fd = new FormData(); fd.append('photo', photo); return request(`/secretaria/ordenes/${id}/fotos`, { method: 'POST', body: fd }) },
+  createServiceQuote(id, payload) { return request(`/secretaria/ordenes/${id}/cotizaciones`, { method: 'POST', body: JSON.stringify(payload) }) },
+  cancelServiceOrder(id, reason) { return request(`/secretaria/ordenes/${id}/cancelar`, { method: 'PATCH', body: JSON.stringify({ reason }) }) },
+  downloadServiceOrderReceipt(id) { return download(`/secretaria/ordenes/${id}/comprobante.pdf`, `comprobante-${id}.pdf`) },
+  downloadServiceQuote(id, quoteId) { return download(`/secretaria/ordenes/${id}/cotizaciones/${quoteId}.pdf`, `cotizacion-${quoteId}.pdf`) },
   listTechnicianOrders() {
     return request('/tecnico/ordenes')
   },

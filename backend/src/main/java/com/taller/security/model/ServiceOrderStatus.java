@@ -1,9 +1,10 @@
 package com.taller.security.model;
 
 public enum ServiceOrderStatus {
-    ABIERTA,
+    RECIBIDA,
+    ASIGNADA,
     EN_DIAGNOSTICO,
-    EN_REPARACION,
-    LISTA,
-    CERRADA
+    DIAGNOSTICADA,
+    COTIZADA,
+    CANCELADA
 }

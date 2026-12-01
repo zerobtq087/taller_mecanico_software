@@ -173,6 +173,10 @@
               <CustomersModule :can-suspend="hasRole('GERENTE')" />
             </v-window-item>
 
+            <v-window-item value="orders">
+              <OrdersModule :can-cancel="hasRole('GERENTE')" />
+            </v-window-item>
+
             <v-window-item value="vehicle-lookup">
               <VehicleLookupModule />
             </v-window-item>
@@ -212,6 +216,7 @@ import TechnicianModule from './components/TechnicianModule.vue'
 import UsersModule from './components/UsersModule.vue'
 import VehicleLookupModule from './components/VehicleLookupModule.vue'
 import WorkshopsModule from './components/WorkshopsModule.vue'
+import OrdersModule from './components/OrdersModule.vue'
 import { workshopFacade } from './facades/workshopFacade'
 
 const mode = ref('login')
@@ -248,6 +253,7 @@ const rolePanels = computed(() => [
 ])
 
 const canManageCustomers = computed(() => hasRole('GERENTE') || hasRole('SECRETARIO'))
+const canOperateOrders = computed(() => canManageCustomers.value || hasRole('RECEPCIONISTA'))
 const isTechnician = computed(() => hasRole('MECANICO'))
 const isClient = computed(() => hasRole('CLIENTE'))
 
@@ -259,6 +265,7 @@ const navItems = computed(() => [
     { value: 'vehicle-lookup', label: 'Consultar vehículos', icon: 'mdi-car-search' },
     { value: 'users', label: 'Usuarios', icon: 'mdi-account-key' },
   ] : []),
+  ...(canOperateOrders.value ? [{ value: 'orders', label: 'Órdenes', icon: 'mdi-clipboard-text' }] : []),
   ...(isTechnician.value ? [{ value: 'technician', label: 'Mis órdenes', icon: 'mdi-tools' }] : []),
   ...(isClient.value ? [{ value: 'client-portal', label: 'Mis vehículos', icon: 'mdi-car-info' }] : []),
   { value: 'password', label: 'Clave', icon: 'mdi-lock-reset' },

@@ -26,9 +26,9 @@
         <v-card-title>Orden #{{ selected?.id }} · {{ selected?.vehicleLabel }}</v-card-title>
         <v-card-text v-if="selected">
           <p class="mb-4"><strong>Reporte del cliente:</strong> {{ selected.reportedIssue }}</p>
-          <v-select v-model="statusForm.status" :items="orderStatuses" label="Estatus de orden" :disabled="selected.status === 'CERRADA'" />
+          <v-select v-model="statusForm.status" :items="orderStatuses" label="Estatus de orden" :disabled="selected.status === 'CANCELADA'" />
           <div class="dialog-actions mb-6">
-            <v-btn color="primary" :loading="saving" :disabled="selected.status === 'CERRADA'" @click="saveStatus">Actualizar estatus</v-btn>
+            <v-btn color="primary" :loading="saving" :disabled="selected.status !== 'EN_DIAGNOSTICO'" @click="saveStatus">Terminar diagnóstico</v-btn>
           </div>
           <h4>Fallas y diagnóstico</h4>
           <v-list v-if="selected.faults?.length" lines="three" class="mb-4">
@@ -36,12 +36,12 @@
               <v-list-item-title>{{ fault.description }} · {{ fault.status }}</v-list-item-title>
               <v-list-item-subtitle>{{ fault.diagnosis || 'Pendiente de diagnóstico' }}</v-list-item-subtitle>
               <template #append>
-                <v-btn icon="mdi-pencil" variant="text" size="small" aria-label="Editar falla" :disabled="selected.status === 'CERRADA'" @click="openFault(fault)" />
+                <v-btn icon="mdi-pencil" variant="text" size="small" aria-label="Editar falla" :disabled="selected.status === 'CANCELADA'" @click="openFault(fault)" />
               </template>
             </v-list-item>
           </v-list>
           <v-alert v-else type="info" variant="tonal" class="mb-4">Aún no hay fallas registradas.</v-alert>
-          <v-form v-if="selected.status !== 'CERRADA'" class="data-form" @submit.prevent="addFault">
+          <v-form v-if="selected.status === 'EN_DIAGNOSTICO'" class="data-form" @submit.prevent="addFault">
             <v-textarea v-model="newFault.description" label="Nueva falla detectada" maxlength="500" counter="500" />
             <v-btn color="secondary" type="submit" :loading="saving">Registrar falla</v-btn>
           </v-form>
@@ -67,7 +67,7 @@ const headers = [
   { title: 'Taller', key: 'workshopName' }, { title: 'Estatus', key: 'status' },
   { title: '', key: 'actions', sortable: false },
 ]
-const orderStatuses = ['ABIERTA', 'EN_DIAGNOSTICO', 'EN_REPARACION', 'LISTA', 'CERRADA']
+const orderStatuses = ['EN_DIAGNOSTICO', 'DIAGNOSTICADA']
 const faultStatuses = ['REPORTADA', 'DIAGNOSTICADA', 'REPARADA', 'DESCARTADA']
 const orders = ref([]); const loading = ref(false); const saving = ref(false); const dialog = ref(false); const selected = ref(null); const editingFault = ref(null)
 const statusForm = reactive({ status: '' }); const newFault = reactive({ description: '' }); const faultForm = reactive({ diagnosis: '', status: '' })
@@ -75,7 +75,7 @@ onMounted(loadOrders)
 async function loadOrders() { loading.value = true; try { orders.value = await workshopFacade.orders.technicianList() } finally { loading.value = false } }
 function openOrder(order) { selected.value = order; statusForm.status = order.status; newFault.description = ''; editingFault.value = null; dialog.value = true }
 async function refreshSelected() { await loadOrders(); selected.value = orders.value.find((order) => order.id === selected.value?.id) || null }
-async function saveStatus() { try { saving.value = true; await workshopFacade.orders.updateStatus(selected.value.id, { status: statusForm.status }); await refreshSelected(); await Swal.fire('Orden actualizada', 'El estatus quedó guardado.', 'success') } catch (error) { await Swal.fire('No se pudo actualizar', error.message, 'error') } finally { saving.value = false } }
+async function saveStatus() { try { saving.value = true; await workshopFacade.orders.updateStatus(selected.value.id, { status: 'DIAGNOSTICADA' }); await refreshSelected(); await Swal.fire('Diagnóstico terminado', 'La orden ya puede cotizarse.', 'success') } catch (error) { await Swal.fire('No se pudo actualizar', error.message, 'error') } finally { saving.value = false } }
 async function addFault() { try { if (!newFault.description.trim()) throw new Error('Describe la falla detectada.'); saving.value = true; await workshopFacade.orders.addFault(selected.value.id, { description: newFault.description.trim() }); await refreshSelected(); newFault.description = '' } catch (error) { await Swal.fire('No se pudo registrar', error.message, 'error') } finally { saving.value = false } }
 function openFault(fault) { editingFault.value = fault; faultForm.diagnosis = fault.diagnosis || ''; faultForm.status = fault.status }
 async function saveFault() { try { saving.value = true; await workshopFacade.orders.updateFault(selected.value.id, editingFault.value.id, { diagnosis: faultForm.diagnosis, status: faultForm.status }); await refreshSelected(); editingFault.value = null } catch (error) { await Swal.fire('No se pudo actualizar', error.message, 'error') } finally { saving.value = false } }

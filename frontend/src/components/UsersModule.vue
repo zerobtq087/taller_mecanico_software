@@ -118,8 +118,8 @@ const headers = [
   { title: '', key: 'actions', sortable: false },
 ]
 
-const managerRoles = ['GERENTE', 'SECRETARIO', 'AUXILIAR', 'MECANICO', 'CLIENTE']
-const availableRoles = computed(() => (props.canAdminUsers ? managerRoles : ['SECRETARIO', 'AUXILIAR', 'MECANICO', 'CLIENTE']))
+const managerRoles = ['GERENTE', 'SECRETARIO', 'RECEPCIONISTA', 'AUXILIAR', 'MECANICO', 'CLIENTE']
+const availableRoles = computed(() => (props.canAdminUsers ? managerRoles : ['SECRETARIO', 'RECEPCIONISTA', 'AUXILIAR', 'MECANICO', 'CLIENTE']))
 
 const users = ref([])
 const loading = ref(false)

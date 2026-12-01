@@ -753,8 +753,8 @@ async function openServiceOrder(vehicle) {
 
 async function saveServiceOrder() {
   try {
-    if (!serviceOrderForm.workshopId || !serviceOrderForm.mechanicUserId || !serviceOrderForm.reportedIssue.trim()) {
-      throw new Error('Selecciona taller, técnico y describe la falla reportada.')
+    if (!serviceOrderForm.workshopId || !serviceOrderForm.reportedIssue.trim()) {
+      throw new Error('Selecciona taller y describe la falla reportada.')
     }
     savingServiceOrder.value = true
     await workshopFacade.orders.create({
@@ -763,6 +763,16 @@ async function saveServiceOrder() {
       workshopId: serviceOrderForm.workshopId,
       mechanicUserId: serviceOrderForm.mechanicUserId,
       reportedIssue: serviceOrderForm.reportedIssue.trim(),
+      serviceType: 'REVISION',
+      priority: 'NORMAL',
+      receivedMileage: orderVehicle.value.mileage || null,
+      fuelLevel: '',
+      vehicleCondition: '',
+      belongings: '',
+      generalNotes: '',
+      estimatedDeliveryAt: null,
+      works: [],
+      parts: [],
     })
     serviceOrderDialog.value = false
     await Swal.fire('Orden abierta', 'El técnico asignado ya puede registrar diagnóstico y fallas.', 'success')

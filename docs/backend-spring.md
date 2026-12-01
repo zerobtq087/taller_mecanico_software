@@ -154,3 +154,12 @@ La consulta muestra los talleres asociados al propietario actual. El modelo `veh
 | 2026-11-05 | Verificación de usuarios deshabilitados en JWT, respuesta 404 para consulta vehicular inexistente, reducción del DTO del propietario y pruebas de VIN/placas/autorización. | `JwtAuthenticationFilter`, `VehicleNotFoundException`, `RestExceptionHandler`, `VehicleService`, `VehicleDtos`, pruebas de vehículos, JWT y controlador. |
 | 2026-11-05 | Se verificó el contrato de consulta por VIN/placa para su consumo desde la vista; no se modificó la API. | `VehicleLookupController`, `VehicleService`, `VehicleDtos`. |
 | 2026-11-03 | Documentación inicial y consulta de vehículo por VIN/placa. | `VehicleLookupController`, `VehicleService`, `VehicleDtos`. |
+# Backend Spring Boot
+
+## Fase 05: órdenes y cotizaciones
+
+`ServiceOrderController` expone la administración de órdenes bajo `/api/secretaria/ordenes`; delega a `ServiceOrderFacade`, que mantiene el patrón controller → facade → service → repository. `ServiceOrderService` valida propiedad cliente/vehículo, evita órdenes abiertas duplicadas, asigna mecánicos activos, registra auditoría y crea versiones de cotización. `OrderPdfService` genera el comprobante de recepción y la cotización en memoria con OpenPDF.
+
+Las entidades nuevas `ServiceOrderWork`, `ServiceOrderPart`, `ServiceOrderPhoto`, `ServiceOrderHistory`, `ServiceQuote` y `ServiceQuoteLine` conservan el detalle operativo sin borrar versiones ni historial. Las fotografías se escriben mediante `FileStorageService` y las rutas se almacenan en `service_order_photos`.
+
+Roles: GERENTE, SECRETARIO y RECEPCIONISTA administran órdenes; MECANICO accede a `/api/tecnico/ordenes` y el servicio verifica que sea el mecánico asignado; CLIENTE obtiene solo sus recursos por `/api/cliente/ordenes`.

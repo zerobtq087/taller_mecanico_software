@@ -1,0 +1,51 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Órdenes de reparación y cotización",
+    "subtitle": "Flujo operativo de la fase 05",
+    "viewBox": [1220, 786],
+    "quality_profile": "showcase",
+    "output": ".archify/phase05-ordenes/ordenes-cotizacion.html"
+  },
+  "lanes": [
+    { "id": "recepcion", "label": "Recepción / Secretaría" },
+    { "id": "sistema", "label": "Sistema" },
+    { "id": "mecanico", "label": "Mecánico" },
+    { "id": "cliente", "label": "Cliente" },
+    { "id": "excepcion", "label": "Control administrativo", "variant": "exception" }
+  ],
+  "phases": [
+    { "id": "recibir", "label": "Recepción", "fromCol": 0, "toCol": 1 },
+    { "id": "diagnosticar", "label": "Diagnóstico", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "cotizar", "label": "Cotización", "fromCol": 4, "toCol": 5, "variant": "dashed" }
+  ],
+  "mainPath": ["nueva", "validar", "orden", "asignar", "iniciar", "diagnostico", "terminar", "cotizacion", "pdf"],
+  "nodes": [
+    { "id": "nueva", "lane": "recepcion", "col": 0, "type": "frontend", "label": "Crear orden", "sublabel": "cliente + vehículo + recepción", "width": 154 },
+    { "id": "corregir", "lane": "recepcion", "col": 1, "type": "frontend", "label": "Corregir orden", "sublabel": "solo recibida o asignada", "width": 154 },
+    { "id": "asignar", "lane": "recepcion", "col": 2, "type": "frontend", "label": "Asignar mecánico", "sublabel": "usuario activo", "width": 154 },
+    { "id": "iniciar", "lane": "recepcion", "col": 3, "type": "frontend", "label": "Pasar a diagnóstico", "sublabel": "requiere foto y mecánico", "width": 154 },
+    { "id": "cotizacion", "lane": "recepcion", "col": 4, "type": "frontend", "label": "Crear cotización", "sublabel": "conceptos y precios", "width": 154 },
+    { "id": "validar", "lane": "sistema", "col": 1, "type": "backend", "label": "Validar y foliar", "tag": "OR-año-id", "width": 154 },
+    { "id": "orden", "lane": "sistema", "col": 2, "type": "database", "label": "Orden e historial", "sublabel": "datos, fotos y auditoría", "width": 154 },
+    { "id": "pdf", "lane": "sistema", "col": 5, "type": "backend", "label": "PDF bajo demanda", "sublabel": "comprobante o cotización", "width": 154 },
+    { "id": "diagnostico", "lane": "mecanico", "col": 3, "type": "frontend", "label": "Registrar fallas", "sublabel": "solo órdenes asignadas", "width": 154 },
+    { "id": "terminar", "lane": "mecanico", "col": 4, "type": "backend", "label": "Diagnóstico terminado", "sublabel": "habilita cotización", "width": 154 },
+    { "id": "cliente", "lane": "cliente", "col": 4, "type": "external", "label": "Portal cliente", "sublabel": "consulta sus propios PDF", "width": 154 },
+    { "id": "cancelar", "lane": "excepcion", "col": 5, "type": "security", "label": "Cancelar orden", "sublabel": "GERENTE + motivo obligatorio", "width": 154 }
+  ],
+  "edges": [
+    { "id": "create-validate", "from": "nueva", "to": "validar", "label": "crear", "variant": "emphasis" },
+    { "id": "validate-record", "from": "validar", "to": "orden", "label": "RECIBIDA + auditoría", "variant": "default" },
+    { "id": "record-assign", "from": "orden", "to": "asignar", "label": "continuar", "variant": "default" },
+    { "id": "record-correct", "from": "orden", "to": "corregir", "label": "permitir antes de diagnóstico", "variant": "dashed" },
+    { "id": "correct-assign", "from": "corregir", "to": "asignar", "variant": "default" },
+    { "id": "assign-start", "from": "asignar", "to": "iniciar", "label": "ASIGNADA", "variant": "emphasis" },
+    { "id": "start-diagnose", "from": "iniciar", "to": "diagnostico", "label": "EN_DIAGNOSTICO", "variant": "default" },
+    { "id": "diagnose-finish", "from": "diagnostico", "to": "terminar", "label": "fallas", "variant": "emphasis" },
+    { "id": "finish-quote", "from": "terminar", "to": "cotizacion", "label": "DIAGNOSTICADA", "variant": "default" },
+    { "id": "quote-pdf", "from": "cotizacion", "to": "pdf", "label": "IVA 16 % · versión", "variant": "emphasis" },
+    { "id": "cancel-record", "from": "cancelar", "to": "orden", "label": "CANCELADA + auditoría", "variant": "security", "role": "error" }
+  ]
+}

@@ -135,3 +135,12 @@ Las tablas ahora distinguen cabecera, filas alternadas y estado hover. Las accio
 | 2026-11-05 | Unificación visual y adaptable de diálogos; variantes de formulario, detalle, tabla y advertencia, además de etiquetas accesibles en la consulta. | `CustomersModule.vue`, `UsersModule.vue`, `WorkshopsModule.vue`, `VehicleLookupModule.vue`, `style.css`. |
 | 2026-11-05 | Mejora visual de la consulta: introducción, controles compactos, tarjetas responsivas y breakpoint de navegación para laptop. | `VehicleLookupModule.vue`, `style.css`. |
 | 2026-11-03 | Documentación inicial y pantalla de consulta vehicular. | `VehicleLookupModule.vue`, `App.vue`, `workshopFacade.js`, `api.js`. |
+# Frontend Vue
+
+## Fase 05: órdenes y cotizaciones
+
+`src/components/OrdersModule.vue` concentra la operación de recepción: lista paginada, filtros, alta, corrección, fotos, asignación, cambio a diagnóstico, historial, cotizaciones y descarga de PDFs. Está disponible para GERENTE, SECRETARIO y RECEPCIONISTA desde la barra lateral; el botón de cancelación se muestra exclusivamente al GERENTE.
+
+El componente consume `workshopFacade.orders`, que encapsula la API de `src/services/api.js`. Las descargas de PDF se realizan con `fetch`, cookies de sesión y el `API_URL` configurado; por ello funcionan tanto con el backend local en el puerto 8080 como detrás del proxy `/api` de producción.
+
+`TechnicianModule.vue` conserva la captura de fallas y finalización de diagnóstico en órdenes asignadas. El portal del cliente sigue limitado a sus propias órdenes y documentos.

@@ -1,182 +1,83 @@
 package com.taller.security.service;
 
-import com.taller.security.dto.ServiceOrderDtos.CreateFaultRequest;
-import com.taller.security.dto.ServiceOrderDtos.CreateServiceOrderRequest;
-import com.taller.security.dto.ServiceOrderDtos.FaultResponse;
-import com.taller.security.dto.ServiceOrderDtos.ServiceOrderResponse;
-import com.taller.security.dto.ServiceOrderDtos.UpdateFaultRequest;
-import com.taller.security.dto.ServiceOrderDtos.UpdateServiceOrderStatusRequest;
-import com.taller.security.model.Customer;
-import com.taller.security.model.Role;
-import com.taller.security.model.ServiceOrder;
-import com.taller.security.model.ServiceOrderFault;
-import com.taller.security.model.ServiceOrderStatus;
-import com.taller.security.model.User;
-import com.taller.security.model.Vehicle;
-import com.taller.security.model.Workshop;
-import com.taller.security.repository.CustomerRepository;
-import com.taller.security.repository.ServiceOrderFaultRepository;
-import com.taller.security.repository.ServiceOrderRepository;
-import com.taller.security.repository.UserRepository;
-import com.taller.security.repository.VehicleRepository;
-import com.taller.security.repository.WorkshopRepository;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import com.taller.security.dto.ServiceOrderDtos.*;
+import com.taller.security.model.*;
+import com.taller.security.repository.*;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Instant;
+import java.time.Year;
+import java.util.*;
 import java.util.stream.Collectors;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class ServiceOrderService {
-    private final ServiceOrderRepository serviceOrderRepository;
-    private final ServiceOrderFaultRepository faultRepository;
-    private final CustomerRepository customerRepository;
-    private final VehicleRepository vehicleRepository;
-    private final WorkshopRepository workshopRepository;
-    private final UserRepository userRepository;
-
-    public ServiceOrderService(
-            ServiceOrderRepository serviceOrderRepository,
-            ServiceOrderFaultRepository faultRepository,
-            CustomerRepository customerRepository,
-            VehicleRepository vehicleRepository,
-            WorkshopRepository workshopRepository,
-            UserRepository userRepository
-    ) {
-        this.serviceOrderRepository = serviceOrderRepository;
-        this.faultRepository = faultRepository;
-        this.customerRepository = customerRepository;
-        this.vehicleRepository = vehicleRepository;
-        this.workshopRepository = workshopRepository;
-        this.userRepository = userRepository;
+    private static final BigDecimal IVA = new BigDecimal("0.16");
+    private final ServiceOrderRepository orders; private final ServiceOrderFaultRepository faults;
+    private final ServiceOrderWorkRepository works; private final ServiceOrderPartRepository parts;
+    private final ServiceOrderPhotoRepository photos; private final ServiceOrderHistoryRepository history;
+    private final ServiceQuoteRepository quotes; private final ServiceQuoteLineRepository quoteLines;
+    private final CustomerRepository customers; private final VehicleRepository vehicles; private final WorkshopRepository workshops;
+    private final UserRepository users; private final FileStorageService files;
+    public ServiceOrderService(ServiceOrderRepository orders, ServiceOrderFaultRepository faults, ServiceOrderWorkRepository works, ServiceOrderPartRepository parts, ServiceOrderPhotoRepository photos, ServiceOrderHistoryRepository history, ServiceQuoteRepository quotes, ServiceQuoteLineRepository quoteLines, CustomerRepository customers, VehicleRepository vehicles, WorkshopRepository workshops, UserRepository users, FileStorageService files) {
+        this.orders=orders; this.faults=faults; this.works=works; this.parts=parts; this.photos=photos; this.history=history; this.quotes=quotes; this.quoteLines=quoteLines; this.customers=customers; this.vehicles=vehicles; this.workshops=workshops; this.users=users; this.files=files;
     }
-
     @Transactional
-    public ServiceOrderResponse createOrder(CreateServiceOrderRequest request, String actorEmail) {
-        Customer customer = customerRepository.findById(request.customerId())
-                .orElseThrow(() -> new IllegalArgumentException("Cliente no encontrado"));
-        Vehicle vehicle = vehicleRepository.findByIdAndCustomerId(request.vehicleId(), customer.getId())
-                .orElseThrow(() -> new IllegalArgumentException("El vehículo no pertenece al cliente seleccionado"));
-        Workshop workshop = workshopRepository.findById(request.workshopId())
-                .orElseThrow(() -> new IllegalArgumentException("Taller no encontrado"));
-        User mechanic = userRepository.findById(request.mechanicUserId())
-                .orElseThrow(() -> new IllegalArgumentException("Técnico no encontrado"));
-        if (!mechanic.isEnabled() || !mechanic.getRoles().contains(Role.MECANICO)) {
-            throw new IllegalArgumentException("El usuario asignado debe ser un técnico activo");
-        }
-        User actor = userRepository.findByEmail(actorEmail)
-                .orElseThrow(() -> new IllegalArgumentException("Usuario autenticado no encontrado"));
-
-        ServiceOrder order = new ServiceOrder();
-        order.setCustomer(customer);
-        order.setVehicle(vehicle);
-        order.setWorkshop(workshop);
-        order.setAssignedMechanic(mechanic);
-        order.setCreatedBy(actor);
-        order.setReportedIssue(normalize(request.reportedIssue()));
-        return toResponse(serviceOrderRepository.save(order));
+    public ServiceOrderResponse createOrder(CreateServiceOrderRequest r, String email) {
+        Customer customer = customers.findById(r.customerId()).orElseThrow(() -> bad("Cliente no encontrado"));
+        Vehicle vehicle = vehicles.findByIdAndCustomerId(r.vehicleId(), customer.getId()).orElseThrow(() -> bad("El vehículo no pertenece al cliente seleccionado"));
+        if (orders.existsByVehicleIdAndStatusNot(vehicle.getId(), ServiceOrderStatus.CANCELADA)) throw bad("El vehículo ya tiene una orden abierta");
+        ServiceOrder order = new ServiceOrder(); order.setCustomer(customer); order.setVehicle(vehicle);
+        order.setWorkshop(workshops.findById(r.workshopId()).orElseThrow(() -> bad("Taller no encontrado")));
+        User actor = actor(email); order.setCreatedBy(actor); apply(order, r);
+        if (r.mechanicUserId()!=null) { order.setAssignedMechanic(mechanic(r.mechanicUserId())); order.setStatus(ServiceOrderStatus.ASIGNADA); }
+        orders.saveAndFlush(order); order.setFolio(String.format("OR-%s-%06d", Year.now().getValue(), order.getId())); replaceDetails(order, r.works(), r.parts()); audit(order, actor, "ORDEN_CREADA", "Orden recibida");
+        if (order.getAssignedMechanic()!=null) audit(order, actor, "MECANICO_ASIGNADO", order.getAssignedMechanic().getName());
+        return detail(order);
     }
-
-    @Transactional(readOnly = true)
-    public List<ServiceOrderResponse> listForMechanic(String mechanicEmail) {
-        return toResponses(serviceOrderRepository.findByAssignedMechanicEmailOrderByUpdatedAtDesc(mechanicEmail));
-    }
-
-    @Transactional(readOnly = true)
-    public List<ServiceOrderResponse> listForCustomer(String customerEmail) {
-        Customer customer = customerRepository.findByPortalUserEmail(customerEmail)
-                .orElseThrow(() -> new IllegalArgumentException("No hay un cliente vinculado a esta cuenta"));
-        return toResponses(serviceOrderRepository.findByCustomerIdOrderByUpdatedAtDesc(customer.getId()));
-    }
-
     @Transactional
-    public ServiceOrderResponse updateOrderStatus(Long orderId, UpdateServiceOrderStatusRequest request, String mechanicEmail) {
-        ServiceOrder order = getAssignedOpenOrder(orderId, mechanicEmail);
-        if (request.status() == ServiceOrderStatus.CERRADA) {
-            order.close();
-        } else {
-            order.setStatus(request.status());
-        }
-        return toResponse(order);
+    public ServiceOrderResponse updateOrder(Long id, UpdateServiceOrderRequest r, String email) {
+        ServiceOrder o=order(id); ensureEditable(o); apply(o,r); replaceDetails(o,r.works(),r.parts()); audit(o,actor(email),"ORDEN_CORREGIDA","Datos de recepción actualizados"); return detail(o);
     }
-
     @Transactional
-    public FaultResponse addFault(Long orderId, CreateFaultRequest request, String mechanicEmail) {
-        ServiceOrder order = getAssignedOpenOrder(orderId, mechanicEmail);
-        User mechanic = userRepository.findByEmail(mechanicEmail).orElseThrow();
-        ServiceOrderFault fault = new ServiceOrderFault();
-        fault.setServiceOrder(order);
-        fault.setDescription(normalize(request.description()));
-        fault.setReportedBy(mechanic);
-        faultRepository.save(fault);
-        if (order.getStatus() == ServiceOrderStatus.ABIERTA) {
-            order.setStatus(ServiceOrderStatus.EN_DIAGNOSTICO);
-        }
-        return toFaultResponse(fault);
+    public ServiceOrderResponse assignMechanic(Long id, AssignMechanicRequest r, String email) {
+        ServiceOrder o=order(id); ensureNotCancelled(o); User m=mechanic(r.mechanicUserId()); o.setAssignedMechanic(m); o.setStatus(ServiceOrderStatus.ASIGNADA); audit(o,actor(email),"MECANICO_ASIGNADO",m.getName()); return detail(o);
     }
-
     @Transactional
-    public FaultResponse updateFault(Long orderId, Long faultId, UpdateFaultRequest request, String mechanicEmail) {
-        getAssignedOpenOrder(orderId, mechanicEmail);
-        ServiceOrderFault fault = faultRepository.findByIdAndServiceOrderId(faultId, orderId)
-                .orElseThrow(() -> new IllegalArgumentException("Falla no encontrada"));
-        fault.setDiagnosis(request.diagnosis() == null || request.diagnosis().isBlank() ? null : normalize(request.diagnosis()));
-        fault.setStatus(request.status());
-        return toFaultResponse(fault);
+    public ServiceOrderResponse startDiagnosis(Long id, String email) {
+        ServiceOrder o=order(id); ensureNotCancelled(o); if(o.getAssignedMechanic()==null) throw bad("Asigna un mecánico antes de diagnóstico"); if(photos.countByServiceOrderId(id)<1) throw bad("Agrega al menos una foto antes de diagnóstico"); o.setStatus(ServiceOrderStatus.EN_DIAGNOSTICO); audit(o,actor(email),"ENVIADA_A_DIAGNOSTICO","Diagnóstico iniciado"); return detail(o);
     }
-
-    private ServiceOrder getAssignedOpenOrder(Long orderId, String mechanicEmail) {
-        ServiceOrder order = serviceOrderRepository.findById(orderId)
-                .orElseThrow(() -> new IllegalArgumentException("Orden no encontrada"));
-        if (!order.getAssignedMechanic().getEmail().equalsIgnoreCase(mechanicEmail)) {
-            throw new IllegalArgumentException("La orden no está asignada al técnico autenticado");
-        }
-        if (order.getStatus() == ServiceOrderStatus.CERRADA) {
-            throw new IllegalArgumentException("No se puede modificar una orden cerrada");
-        }
-        return order;
+    @Transactional
+    public PhotoResponse addPhoto(Long id, MultipartFile photo, String email) { ServiceOrder o=order(id); ensureNotCancelled(o); User a=actor(email); ServiceOrderPhoto p=new ServiceOrderPhoto(); p.setServiceOrder(o); p.setUploadedBy(a); p.setPhotoPath(files.saveOrderPhoto(photo)); photos.save(p); audit(o,a,"FOTO_AGREGADA","Evidencia de recepción"); return photo(p); }
+    @Transactional
+    public ServiceOrderResponse finishDiagnosis(Long id, String email) { ServiceOrder o=assignedTo(id,email); if(o.getStatus()!=ServiceOrderStatus.EN_DIAGNOSTICO) throw bad("La orden debe estar en diagnóstico"); o.setStatus(ServiceOrderStatus.DIAGNOSTICADA); audit(o,actor(email),"DIAGNOSTICO_TERMINADO","El técnico terminó el diagnóstico"); return detail(o); }
+    @Transactional
+    public QuoteResponse createQuote(Long id, CreateQuoteRequest r, String email) { ServiceOrder o=order(id); if(o.getStatus()!=ServiceOrderStatus.DIAGNOSTICADA && o.getStatus()!=ServiceOrderStatus.COTIZADA) throw bad("La orden debe tener diagnóstico terminado"); if(r.validUntil().isBefore(Instant.now())) throw bad("La vigencia debe ser futura"); int version=quotes.findTopByServiceOrderIdOrderByVersionNumberDesc(id).map(q->q.getVersionNumber()+1).orElse(1); User a=actor(email); ServiceQuote q=new ServiceQuote(); q.setServiceOrder(o);q.setCreatedBy(a);q.setVersionNumber(version);q.setFolio(String.format("COT-%s-%06d-V%d",Year.now().getValue(),o.getId(),version));q.setValidUntil(r.validUntil()); List<ServiceQuoteLine> quoteEntries = new ArrayList<>(); BigDecimal subtotal=BigDecimal.ZERO; for(QuoteLineRequest line:r.lines()){ ServiceQuoteLine e=new ServiceQuoteLine();e.setLineType(line.lineType());e.setDescription(normalize(line.description()));e.setQuantity(line.quantity());e.setUnitPrice(line.unitPrice());e.setLineTotal(line.quantity().multiply(line.unitPrice()).setScale(2,RoundingMode.HALF_UP));subtotal=subtotal.add(e.getLineTotal()); quoteEntries.add(e);} q.setSubtotal(subtotal);q.setTax(subtotal.multiply(IVA).setScale(2,RoundingMode.HALF_UP));q.setTotal(subtotal.add(q.getTax()));quotes.save(q); quoteEntries.forEach(entry -> entry.setServiceQuote(q)); quoteLines.saveAll(quoteEntries);o.setStatus(ServiceOrderStatus.COTIZADA);audit(o,a,"COTIZACION_GENERADA",q.getFolio());return quote(q); }
+    @Transactional
+    public ServiceOrderResponse cancel(Long id, CancelOrderRequest r, String email) { ServiceOrder o=order(id); ensureNotCancelled(o); o.setStatus(ServiceOrderStatus.CANCELADA); audit(o,actor(email),"ORDEN_CANCELADA",normalize(r.reason())); return detail(o); }
+    @Transactional(readOnly=true) public Page<ServiceOrderResponse> search(String search, ServiceOrderStatus status, Long mechanicId, Pageable p){return orders.searchAdministration(search==null?"":search.trim(),status,mechanicId,p).map(this::detail);}
+    @Transactional(readOnly=true) public ServiceOrderResponse get(Long id){return detail(order(id));}
+    @Transactional(readOnly=true) public List<HistoryResponse> history(Long id){return history.findByServiceOrderIdOrderByPerformedAtAsc(order(id).getId()).stream().map(h -> new HistoryResponse(h.getId(),h.getAction(),h.getDetail(),h.getPerformedBy().getName(),h.getPerformedAt())).toList();}
+    @Transactional(readOnly=true) public ServiceOrderResponse getForCustomer(Long id, String email){Customer c=customers.findByPortalUserEmail(email).orElseThrow(()->bad("No hay un cliente vinculado a esta cuenta"));ServiceOrder o=order(id);if(!o.getCustomer().getId().equals(c.getId()))throw bad("No puedes consultar esta orden");return detail(o);}
+    @Transactional(readOnly=true) public List<ServiceOrderResponse> listForMechanic(String e){return orders.findByAssignedMechanicEmailOrderByUpdatedAtDesc(e).stream().map(this::detail).toList();}
+    @Transactional(readOnly=true) public List<ServiceOrderResponse> listForCustomer(String e){Customer c=customers.findByPortalUserEmail(e).orElseThrow(()->bad("No hay un cliente vinculado a esta cuenta")); return orders.findByCustomerIdOrderByUpdatedAtDesc(c.getId()).stream().map(this::detail).toList();}
+    @Transactional public FaultResponse addFault(Long id,CreateFaultRequest r,String e){ServiceOrder o=assignedTo(id,e); if(o.getStatus()!=ServiceOrderStatus.EN_DIAGNOSTICO)throw bad("La orden no está en diagnóstico"); ServiceOrderFault f=new ServiceOrderFault();f.setServiceOrder(o);f.setDescription(normalize(r.description()));f.setReportedBy(actor(e));faults.save(f);audit(o,actor(e),"FALLA_REGISTRADA",f.getDescription());return fault(f);}
+    @Transactional public FaultResponse updateFault(Long oid,Long fid,UpdateFaultRequest r,String e){assignedTo(oid,e);ServiceOrderFault f=faults.findByIdAndServiceOrderId(fid,oid).orElseThrow(()->bad("Falla no encontrada"));f.setDiagnosis(r.diagnosis()==null||r.diagnosis().isBlank()?null:normalize(r.diagnosis()));f.setStatus(r.status());audit(f.getServiceOrder(),actor(e),"FALLA_ACTUALIZADA",f.getDescription());return fault(f);}
+    /** Compatibilidad con el contrato técnico previo: únicamente permite marcar diagnóstico terminado. */
+    @Transactional public ServiceOrderResponse updateOrderStatus(Long id, UpdateServiceOrderStatusRequest request, String email){
+        if(request.status()!=ServiceOrderStatus.DIAGNOSTICADA) throw bad("El técnico solo puede terminar el diagnóstico");
+        return finishDiagnosis(id,email);
     }
-
-    private ServiceOrderResponse toResponse(ServiceOrder order) {
-        return toResponse(order, faultRepository.findByServiceOrderIdOrderByCreatedAtAsc(order.getId()));
-    }
-
-    private List<ServiceOrderResponse> toResponses(List<ServiceOrder> orders) {
-        if (orders.isEmpty()) {
-            return List.of();
-        }
-        Map<Long, List<ServiceOrderFault>> faultsByOrder = faultRepository
-                .findByServiceOrderIdInOrderByCreatedAtAsc(orders.stream().map(ServiceOrder::getId).toList())
-                .stream()
-                .collect(Collectors.groupingBy(fault -> fault.getServiceOrder().getId()));
-        return orders.stream()
-                .map(order -> toResponse(order, faultsByOrder.getOrDefault(order.getId(), Collections.emptyList())))
-                .toList();
-    }
-
-    private ServiceOrderResponse toResponse(ServiceOrder order, List<ServiceOrderFault> faults) {
-        Vehicle vehicle = order.getVehicle();
-        return new ServiceOrderResponse(
-                order.getId(), order.getCustomer().getId(), customerName(order.getCustomer()), vehicle.getId(),
-                String.join(" ", vehicle.getMake(), vehicle.getModel(), vehicle.getPlate()),
-                order.getWorkshop().getId(), order.getWorkshop().getName(),
-                order.getAssignedMechanic().getId(), order.getAssignedMechanic().getName(), order.getReportedIssue(),
-                order.getStatus(), order.getOpenedAt(), order.getUpdatedAt(), order.getClosedAt(),
-                faults.stream().map(this::toFaultResponse).toList()
-        );
-    }
-
-    private FaultResponse toFaultResponse(ServiceOrderFault fault) {
-        return new FaultResponse(fault.getId(), fault.getDescription(), fault.getDiagnosis(), fault.getStatus(),
-                fault.getReportedBy().getName(), fault.getCreatedAt(), fault.getUpdatedAt());
-    }
-
-    private String customerName(Customer customer) {
-        return String.join(" ", customer.getFirstName(), customer.getLastName(), customer.getSecondLastName());
-    }
-
-    private String normalize(String text) {
-        return text.trim().replaceAll("\\s+", " ");
-    }
+    private void apply(ServiceOrder o,CreateServiceOrderRequest r){o.setReportedIssue(normalize(r.reportedIssue()));o.setServiceType(r.serviceType());o.setPriority(r.priority());o.setReceivedMileage(r.receivedMileage());o.setFuelLevel(trim(r.fuelLevel()));o.setVehicleCondition(trim(r.vehicleCondition()));o.setBelongings(trim(r.belongings()));o.setGeneralNotes(trim(r.generalNotes()));o.setEstimatedDeliveryAt(r.estimatedDeliveryAt());}
+    private void apply(ServiceOrder o,UpdateServiceOrderRequest r){o.setReportedIssue(normalize(r.reportedIssue()));o.setServiceType(r.serviceType());o.setPriority(r.priority());o.setReceivedMileage(r.receivedMileage());o.setFuelLevel(trim(r.fuelLevel()));o.setVehicleCondition(trim(r.vehicleCondition()));o.setBelongings(trim(r.belongings()));o.setGeneralNotes(trim(r.generalNotes()));o.setEstimatedDeliveryAt(r.estimatedDeliveryAt());}
+    private void replaceDetails(ServiceOrder o,List<WorkRequest>w,List<PartRequest>p){works.deleteByServiceOrderId(o.getId());parts.deleteByServiceOrderId(o.getId());for(WorkRequest x:Optional.ofNullable(w).orElse(List.of())){ServiceOrderWork e=new ServiceOrderWork();e.setServiceOrder(o);e.setDescription(normalize(x.description()));works.save(e);}for(PartRequest x:Optional.ofNullable(p).orElse(List.of())){ServiceOrderPart e=new ServiceOrderPart();e.setServiceOrder(o);e.setDescription(normalize(x.description()));e.setQuantity(x.quantity());e.setSuppliedBy(x.suppliedBy());e.setReturnOldPart(x.returnOldPart());parts.save(e);}}
+    private ServiceOrder order(Long id){return orders.findById(id).orElseThrow(()->bad("Orden no encontrada"));} private User actor(String e){return users.findByEmail(e).orElseThrow(()->bad("Usuario autenticado no encontrado"));} private User mechanic(Long id){User u=users.findById(id).orElseThrow(()->bad("Mecánico no encontrado"));if(!u.isEnabled()||!u.getRoles().contains(Role.MECANICO))throw bad("Selecciona un mecánico activo");return u;} private ServiceOrder assignedTo(Long id,String e){ServiceOrder o=order(id);if(o.getAssignedMechanic()==null||!o.getAssignedMechanic().getEmail().equalsIgnoreCase(e))throw bad("La orden no está asignada al técnico autenticado");ensureNotCancelled(o);return o;} private void ensureEditable(ServiceOrder o){if(o.getStatus()!=ServiceOrderStatus.RECIBIDA&&o.getStatus()!=ServiceOrderStatus.ASIGNADA)throw bad("Solo se corrige antes de diagnóstico");} private void ensureNotCancelled(ServiceOrder o){if(o.getStatus()==ServiceOrderStatus.CANCELADA)throw bad("La orden está cancelada");}
+    private void audit(ServiceOrder o,User u,String action,String detail){ServiceOrderHistory h=new ServiceOrderHistory();h.setServiceOrder(o);h.setPerformedBy(u);h.setAction(action);h.setDetail(detail);history.save(h);} private IllegalArgumentException bad(String m){return new IllegalArgumentException(m);} private String normalize(String s){return s.trim().replaceAll("\\s+"," ");} private String trim(String s){return s==null||s.isBlank()?null:normalize(s);}
+    private ServiceOrderResponse detail(ServiceOrder o){List<FaultResponse> fs=faults.findByServiceOrderIdOrderByCreatedAtAsc(o.getId()).stream().map(this::fault).toList();List<QuoteResponse> qs=quotes.findByServiceOrderIdOrderByVersionNumberDesc(o.getId()).stream().map(this::quote).toList();Vehicle v=o.getVehicle();Customer c=o.getCustomer();return new ServiceOrderResponse(o.getId(),o.getFolio(),c.getId(),name(c),c.getContactPhone(),c.getEmail(),v.getId(),String.join(" ",v.getMake(),v.getModel(),v.getPlate()),v.getVin(),v.getColor(),o.getWorkshop().getId(),o.getWorkshop().getName(),o.getAssignedMechanic()==null?null:o.getAssignedMechanic().getId(),o.getAssignedMechanic()==null?null:o.getAssignedMechanic().getName(),o.getCreatedBy().getName(),o.getReportedIssue(),o.getServiceType(),o.getPriority(),o.getReceivedMileage(),o.getFuelLevel(),o.getVehicleCondition(),o.getBelongings(),o.getGeneralNotes(),o.getEstimatedDeliveryAt(),o.getStatus(),o.getOpenedAt(),o.getUpdatedAt(),o.getClosedAt(),works.findByServiceOrderId(o.getId()).stream().map(x->new WorkResponse(x.getId(),x.getDescription())).toList(),parts.findByServiceOrderId(o.getId()).stream().map(x->new PartResponse(x.getId(),x.getDescription(),x.getQuantity(),x.getSuppliedBy(),x.isReturnOldPart())).toList(),photos.findByServiceOrderIdOrderByCreatedAtAsc(o.getId()).stream().map(this::photo).toList(),fs,qs);}
+    private String name(Customer c){return String.join(" ",c.getFirstName(),c.getLastName(),c.getSecondLastName());} private FaultResponse fault(ServiceOrderFault f){return new FaultResponse(f.getId(),f.getDescription(),f.getDiagnosis(),f.getStatus(),f.getReportedBy().getName(),f.getCreatedAt(),f.getUpdatedAt());} private PhotoResponse photo(ServiceOrderPhoto p){return new PhotoResponse(p.getId(),p.getPhotoPath(),p.getUploadedBy().getName(),p.getCreatedAt());} private QuoteResponse quote(ServiceQuote q){return new QuoteResponse(q.getId(),q.getFolio(),q.getVersionNumber(),q.getValidUntil(),q.getSubtotal(),q.getTax(),q.getTotal(),q.getCreatedAt(),quoteLines.findByServiceQuoteIdOrderByIdAsc(q.getId()).stream().map(x->new QuoteLineResponse(x.getId(),x.getLineType(),x.getDescription(),x.getQuantity(),x.getUnitPrice(),x.getLineTotal())).toList());}
 }

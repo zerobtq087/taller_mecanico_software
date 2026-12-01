@@ -33,7 +33,7 @@ public class ServiceOrder {
     private Workshop workshop;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "assigned_mechanic_id", nullable = false)
+    @JoinColumn(name = "assigned_mechanic_id")
     private User assignedMechanic;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -43,9 +43,34 @@ public class ServiceOrder {
     @Column(name = "reported_issue", nullable = false, length = 600)
     private String reportedIssue;
 
+    @Column(unique = true, length = 30)
+    private String folio;
+
+    @Column(nullable = false, length = 30)
+    private String serviceType;
+
+    @Column(nullable = false, length = 12)
+    private String priority = "NORMAL";
+
+    private Integer receivedMileage;
+
+    @Column(length = 30)
+    private String fuelLevel;
+
+    @Column(length = 1200)
+    private String vehicleCondition;
+
+    @Column(length = 1200)
+    private String belongings;
+
+    @Column(length = 1200)
+    private String generalNotes;
+
+    private Instant estimatedDeliveryAt;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
-    private ServiceOrderStatus status = ServiceOrderStatus.ABIERTA;
+    private ServiceOrderStatus status = ServiceOrderStatus.RECIBIDA;
 
     @Column(nullable = false, updatable = false)
     private Instant openedAt = Instant.now();
@@ -68,10 +93,28 @@ public class ServiceOrder {
     public void setCreatedBy(User createdBy) { this.createdBy = createdBy; }
     public String getReportedIssue() { return reportedIssue; }
     public void setReportedIssue(String reportedIssue) { this.reportedIssue = reportedIssue; }
+    public String getFolio() { return folio; }
+    public void setFolio(String folio) { this.folio = folio; }
+    public String getServiceType() { return serviceType; }
+    public void setServiceType(String serviceType) { this.serviceType = serviceType; }
+    public String getPriority() { return priority; }
+    public void setPriority(String priority) { this.priority = priority; }
+    public Integer getReceivedMileage() { return receivedMileage; }
+    public void setReceivedMileage(Integer receivedMileage) { this.receivedMileage = receivedMileage; }
+    public String getFuelLevel() { return fuelLevel; }
+    public void setFuelLevel(String fuelLevel) { this.fuelLevel = fuelLevel; }
+    public String getVehicleCondition() { return vehicleCondition; }
+    public void setVehicleCondition(String vehicleCondition) { this.vehicleCondition = vehicleCondition; }
+    public String getBelongings() { return belongings; }
+    public void setBelongings(String belongings) { this.belongings = belongings; }
+    public String getGeneralNotes() { return generalNotes; }
+    public void setGeneralNotes(String generalNotes) { this.generalNotes = generalNotes; }
+    public Instant getEstimatedDeliveryAt() { return estimatedDeliveryAt; }
+    public void setEstimatedDeliveryAt(Instant estimatedDeliveryAt) { this.estimatedDeliveryAt = estimatedDeliveryAt; }
     public ServiceOrderStatus getStatus() { return status; }
     public void setStatus(ServiceOrderStatus status) { this.status = status; this.updatedAt = Instant.now(); }
     public Instant getOpenedAt() { return openedAt; }
     public Instant getUpdatedAt() { return updatedAt; }
     public Instant getClosedAt() { return closedAt; }
-    public void close() { this.status = ServiceOrderStatus.CERRADA; this.closedAt = Instant.now(); this.updatedAt = Instant.now(); }
+    public void close() { this.status = ServiceOrderStatus.CANCELADA; this.closedAt = Instant.now(); this.updatedAt = Instant.now(); }
 }
