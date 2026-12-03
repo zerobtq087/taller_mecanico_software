@@ -6,5 +6,7 @@ public enum ServiceOrderStatus {
     EN_DIAGNOSTICO,
     DIAGNOSTICADA,
     COTIZADA,
+    APROBADA,
+    RECHAZADA,
     CANCELADA
 }

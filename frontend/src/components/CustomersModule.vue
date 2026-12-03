@@ -351,6 +351,9 @@
           <v-select v-model="serviceOrderForm.workshopId" :items="workshopOptions" label="Taller *" />
           <v-select v-model="serviceOrderForm.mechanicUserId" :items="mechanicOptions" item-title="title" item-value="value" label="Técnico asignado *" />
           <v-textarea v-model="serviceOrderForm.reportedIssue" label="Falla reportada *" maxlength="600" counter="600" />
+          <v-textarea v-model="serviceOrderForm.workDescription" label="Trabajo a realizar *" maxlength="1200" />
+          <v-text-field v-model="serviceOrderForm.estimatedDeliveryAt" type="datetime-local" label="Entrega estimada *" />
+          <v-file-input v-model="serviceOrderPhotos" label="Fotografía de ingreso *" accept="image/*" multiple />
           <div class="dialog-actions"><v-btn variant="text" @click="serviceOrderDialog = false">Cancelar</v-btn><v-btn color="primary" type="submit" :loading="savingServiceOrder">Abrir orden</v-btn></div>
         </v-form></v-card-text>
       </v-card>
@@ -581,7 +584,8 @@ const form = reactive(emptyForm())
 const vehicleForm = reactive(emptyVehicleForm())
 const vehicleTransferForm = reactive(emptyVehicleTransferForm())
 const statusForm = reactive(emptyStatusForm())
-const serviceOrderForm = reactive({ workshopId: null, mechanicUserId: null, reportedIssue: '' })
+const serviceOrderForm = reactive({ workshopId: null, mechanicUserId: null, reportedIssue: '', workDescription: '', estimatedDeliveryAt: null })
+const serviceOrderPhotos = ref([])
 
 const workshopOptions = computed(() => workshops.value.map((workshop) => ({ title: workshop.name, value: workshop.id })))
 const settlementNames = computed(() => [...new Set(settlements.value.map((settlement) => settlement.name))])
@@ -745,7 +749,10 @@ async function openServiceOrder(vehicle) {
     workshopId: selectedCustomer.value?.workshops?.[0]?.workshopId || null,
     mechanicUserId: null,
     reportedIssue: '',
+    workDescription: '',
+    estimatedDeliveryAt: null,
   })
+  serviceOrderPhotos.value = []
   const users = await workshopFacade.users.list(false, { page: 0, size: 100, sortBy: 'name', direction: 'asc' })
   mechanics.value = (users.content || []).filter((user) => user.enabled && user.roles?.includes('MECANICO'))
   serviceOrderDialog.value = true
@@ -753,8 +760,8 @@ async function openServiceOrder(vehicle) {
 
 async function saveServiceOrder() {
   try {
-    if (!serviceOrderForm.workshopId || !serviceOrderForm.reportedIssue.trim()) {
-      throw new Error('Selecciona taller y describe la falla reportada.')
+    if (!serviceOrderForm.workshopId || !serviceOrderForm.mechanicUserId || !serviceOrderForm.reportedIssue.trim() || !serviceOrderForm.workDescription.trim() || !serviceOrderForm.estimatedDeliveryAt || !serviceOrderPhotos.value.length) {
+      throw new Error('Completa taller, técnico, falla, trabajo, entrega estimada y al menos una fotografía.')
     }
     savingServiceOrder.value = true
     await workshopFacade.orders.create({
@@ -766,14 +773,22 @@ async function saveServiceOrder() {
       serviceType: 'REVISION',
       priority: 'NORMAL',
       receivedMileage: orderVehicle.value.mileage || null,
-      fuelLevel: '',
-      vehicleCondition: '',
+      fuelLevel: 'RESERVA',
+      hasJack: false,
+      hasSpareTire: false,
+      damageDents: false,
+      damageScratches: false,
+      damageBrokenGlass: false,
+      damageDamagedHeadlight: false,
+      damageOther: false,
+      damageDetails: '',
+      workDescription: serviceOrderForm.workDescription.trim(),
       belongings: '',
       generalNotes: '',
-      estimatedDeliveryAt: null,
+      estimatedDeliveryAt: new Date(serviceOrderForm.estimatedDeliveryAt).toISOString(),
       works: [],
       parts: [],
-    })
+    }, serviceOrderPhotos.value)
     serviceOrderDialog.value = false
     await Swal.fire('Orden abierta', 'El técnico asignado ya puede registrar diagnóstico y fallas.', 'success')
   } catch (error) {

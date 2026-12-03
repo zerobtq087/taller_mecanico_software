@@ -86,7 +86,7 @@ export const workshopFacade = {
     },
   },
   orders: {
-    create(payload) { return api.createServiceOrder(payload) },
+    create(payload, photos) { return api.createServiceOrder(payload, photos) },
     list(params) { return api.listServiceOrders(params) },
     get(id) { return api.getServiceOrder(id) },
     history(id) { return api.serviceOrderHistory(id) },
@@ -94,8 +94,12 @@ export const workshopFacade = {
     assign(id, mechanicUserId) { return api.assignServiceOrder(id, mechanicUserId) },
     startDiagnosis(id) { return api.startServiceOrderDiagnosis(id) },
     uploadPhoto(id, photo) { return api.uploadServiceOrderPhoto(id, photo) },
+    photoUrl(orderId, photoId) { return api.serviceOrderPhotoUrl(orderId, photoId) },
     createQuote(id, payload) { return api.createServiceQuote(id, payload) },
+    approveQuote(id) { return api.approveServiceQuote(id) },
+    rejectQuote(id, reason) { return api.rejectServiceQuote(id, reason) },
     cancel(id, reason) { return api.cancelServiceOrder(id, reason) },
+    deliver(id) { return api.deliverServiceOrder(id) },
     downloadReceipt(id) { return api.downloadServiceOrderReceipt(id) },
     downloadQuote(id, quoteId) { return api.downloadServiceQuote(id, quoteId) },
     technicianList() { return api.listTechnicianOrders() },
@@ -103,6 +107,8 @@ export const workshopFacade = {
     addFault(id, payload) { return api.addTechnicianFault(id, payload) },
     updateFault(orderId, faultId, payload) { return api.updateTechnicianFault(orderId, faultId, payload) },
     clientList() { return api.listClientOrders() },
+    clientApproveQuote(id) { return api.approveClientServiceQuote(id) },
+    clientRejectQuote(id, reason) { return api.rejectClientServiceQuote(id, reason) },
   },
   statuses: {
     list() {

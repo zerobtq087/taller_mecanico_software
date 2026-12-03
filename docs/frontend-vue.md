@@ -44,7 +44,7 @@ En Vercel, `vercel.ts` compila el mismo proyecto y reenvía `/api` a Render. Deb
 
 ## 5. Flujo de datos
 
-Flujo: `componente → workshopFacade → api.js → backend`. `api.js` usa `credentials: 'include'`, obtiene CSRF antes de cada mutación y envía `X-XSRF-TOKEN`; el navegador transporta la cookie de sesión protegida.
+Flujo: `componente → workshopFacade → api.js → backend`. `api.js` usa `credentials: 'include'`, obtiene el token CSRF enmascarado de `/api/auth/csrf` antes de cada mutación y lo envía como `X-XSRF-TOKEN`; el navegador transporta la cookie de sesión protegida.
 
 ## 6. Pantallas
 
@@ -104,7 +104,7 @@ SweetAlert2 confirma altas, transferencias, cambios de estatus y errores de form
 
 ## 11. Seguridad
 
-La sesión se transporta en cookie `HttpOnly`; `localStorage` solo conserva la preferencia `taller-theme` y datos visuales mínimos del usuario, no el token. `api.js` obtiene y envía el token CSRF para mutaciones. La cookie CSRF permanece legible por JavaScript de forma intencional y se limita con `SameSite=Strict`; la sesión no es legible por la vista. Las opciones se ocultan según el rol, pero la autorización real se valida en el backend. No hay contraseñas almacenadas en el frontend.
+La sesión se transporta en cookie `HttpOnly`; `localStorage` solo conserva la preferencia `taller-theme` y datos visuales mínimos del usuario, no el token. `api.js` conserva en memoria el token CSRF enmascarado que entrega `/api/auth/csrf` y lo envía para mutaciones; no usa como encabezado el valor sin enmascarar de la cookie. Si el backend responde `403`, renueva CSRF y reintenta una sola vez la misma solicitud. La cookie CSRF permanece legible por JavaScript de forma intencional y se limita con `SameSite=Strict`; la sesión no es legible por la vista. Las opciones se ocultan según el rol, pero la autorización real se valida en el backend. No hay contraseñas almacenadas en el frontend.
 
 ## 12. Pendientes y limitaciones
 
@@ -123,6 +123,8 @@ Las tablas ahora distinguen cabecera, filas alternadas y estado hover. Las accio
 | Fecha | Cambio | Archivos |
 | --- | --- | --- |
 | 2026-11-24 | Eliminado el token de `localStorage`; consumo por cookie HttpOnly y CSRF. Añadidas administración de cuentas por secretaria/gerencia, vínculo de cuenta cliente, orden de servicio y portales técnico/cliente. | `App.vue`, `api.js`, `workshopFacade.js`, `UsersModule.vue`, `CustomersModule.vue`, `TechnicianModule.vue`, `ClientPortalModule.vue`. |
+| 2026-12-02 | Corregido el envío de CSRF: las mutaciones usan el token enmascarado emitido por `/api/auth/csrf`, con una renovación y un único reintento ante 403 para sesiones ya abiertas. | `api.js`. |
+| 2026-12-02 | El formulario de órdenes convierte la entrega estimada local a ISO-8601 antes de enviarla al backend, compatible con el campo `Instant`. | `OrdersModule.vue`. |
 | 2026-11-26 | Límite de fotos actualizado a 10 MB y preparación de Vercel con proxy `/api` y fallback SPA. | `CustomersModule.vue`, `WorkshopsModule.vue`, `vercel.ts`. |
 | 2026-11-27 | Configuradas cabeceras de seguridad y caché para Vercel: CSP compatible con Vuetify/MDI/Cloudinary, anti-clickjacking, `nosniff`, referrer privado y cache inmutable solo para assets con hash. | `vercel.json`. |
 | 2026-11-27 | La tabla de usuarios solicita páginas al backend; los selectores de cuentas solicitan como máximo 100 opciones ordenadas por nombre. | `UsersModule.vue`, `CustomersModule.vue`, `workshopFacade.js`, `api.js`. |
@@ -143,4 +145,8 @@ Las tablas ahora distinguen cabecera, filas alternadas y estado hover. Las accio
 
 El componente consume `workshopFacade.orders`, que encapsula la API de `src/services/api.js`. Las descargas de PDF se realizan con `fetch`, cookies de sesión y el `API_URL` configurado; por ello funcionan tanto con el backend local en el puerto 8080 como detrás del proxy `/api` de producción.
 
-`TechnicianModule.vue` conserva la captura de fallas y finalización de diagnóstico en órdenes asignadas. El portal del cliente sigue limitado a sus propias órdenes y documentos.
+`TechnicianModule.vue` permite al mecánico asignado iniciar y terminar el diagnóstico de sus órdenes. `ClientPortalModule.vue` sigue limitado a sus propias órdenes y documentos, e incluye la decisión de aprobación o rechazo para una cotización pendiente.
+
+El formulario de `OrdersModule.vue` captura kilometraje, gasolina, accesorios, desperfectos por casilla, detalle, trabajo solicitado, técnico, entrega estimada y fotografías. Permite seleccionar varias fotografías de ingreso y añadir más desde el detalle; cada evidencia se abre en una vista previa protegida por la API y aparece como miniatura en el PDF. Los trabajos adicionales se capturan en una lista con casillas de inclusión y las piezas tienen campos separados para cantidad, proveedor y la casilla **Entregar pieza retirada al cliente**. El apartado de cotización usa una tabla de renglones con altas y bajas: precarga piezas y trabajos extra, valida cantidad/precio y calcula subtotal, IVA y total en vivo. Cada pieza muestra su precio y mano de obra de instalación; si la aporta el cliente, el precio se fuerza a $0.00 pero la mano de obra continúa siendo obligatoria. Si falta diagnóstico se muestra el mensaje explícito correspondiente, no solo un botón bloqueado. El encabezado identifica la orden con `OR-...` y cada cotización con `OR-...-Vn`. El personal y el cliente pueden aprobar o rechazar la versión pendiente; **Entregar vehículo** solo se muestra cuando la cotización fue aprobada y registra entonces la hora real mediante `workshopFacade.orders.deliver`.
+
+| 2026-12-03 | Flujo visual de diagnóstico, cotización versionada, aprobación/rechazo y mano de obra por pieza. | `OrdersModule.vue`, `TechnicianModule.vue`, `ClientPortalModule.vue`, `workshopFacade.js`, `api.js`. |

@@ -1,24 +1,22 @@
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api'
+let csrfToken = ''
 
 async function request(path, options = {}, skipCsrf = false) {
   const isFormData = options.body instanceof FormData
   const method = (options.method || 'GET').toUpperCase()
-  if (!skipCsrf && !['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+  const requiresCsrf = !skipCsrf && !['GET', 'HEAD', 'OPTIONS'].includes(method)
+  if (requiresCsrf) {
     await ensureCsrfToken()
-  }
-  const headers = {
-    ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
-    ...(!['GET', 'HEAD', 'OPTIONS'].includes(method) ? csrfHeader() : {}),
-    ...options.headers,
   }
 
   let response
   try {
-    response = await fetch(`${API_URL}${path}`, {
-      ...options,
-      headers,
-      credentials: 'include',
-    })
+    response = await send(path, options, isFormData, requiresCsrf)
+    if (requiresCsrf && response.status === 403) {
+      csrfToken = ''
+      await ensureCsrfToken()
+      response = await send(path, options, isFormData, requiresCsrf)
+    }
   } catch (cause) {
     throw new Error(`No se pudo conectar con el backend en ${API_URL}. Verifica que Spring Boot este activo.`)
   }
@@ -34,6 +32,15 @@ async function request(path, options = {}, skipCsrf = false) {
   }
 
   return response.json()
+}
+
+function send(path, options, isFormData, requiresCsrf) {
+  const headers = {
+    ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
+    ...(requiresCsrf ? csrfHeader() : {}),
+    ...options.headers,
+  }
+  return fetch(`${API_URL}${path}`, { ...options, headers, credentials: 'include' })
 }
 
 async function download(path, filename) {
@@ -108,8 +115,11 @@ export const api = {
   linkCustomerPortalUser(id, userId) {
     return request(`/secretaria/clientes/${id}/portal-user`, { method: 'PATCH', body: JSON.stringify({ userId }) })
   },
-  createServiceOrder(payload) {
-    return request('/secretaria/ordenes', { method: 'POST', body: JSON.stringify(payload) })
+  createServiceOrder(payload, photos) {
+    const formData = new FormData()
+    formData.append('request', new Blob([JSON.stringify(payload)], { type: 'application/json' }))
+    photos.forEach((photo) => formData.append('photos', photo))
+    return request('/secretaria/ordenes', { method: 'POST', body: formData })
   },
   listServiceOrders(params = {}) { return request(`/secretaria/ordenes${toQuery(params)}`) },
   getServiceOrder(id) { return request(`/secretaria/ordenes/${id}`) },
@@ -118,8 +128,12 @@ export const api = {
   assignServiceOrder(id, mechanicUserId) { return request(`/secretaria/ordenes/${id}/asignar`, { method: 'PATCH', body: JSON.stringify({ mechanicUserId }) }) },
   startServiceOrderDiagnosis(id) { return request(`/secretaria/ordenes/${id}/diagnostico`, { method: 'PATCH' }) },
   uploadServiceOrderPhoto(id, photo) { const fd = new FormData(); fd.append('photo', photo); return request(`/secretaria/ordenes/${id}/fotos`, { method: 'POST', body: fd }) },
+  serviceOrderPhotoUrl(orderId, photoId) { return `${API_URL}/secretaria/ordenes/${orderId}/fotos/${photoId}` },
   createServiceQuote(id, payload) { return request(`/secretaria/ordenes/${id}/cotizaciones`, { method: 'POST', body: JSON.stringify(payload) }) },
+  approveServiceQuote(id) { return request(`/secretaria/ordenes/${id}/cotizaciones/aprobar`, { method: 'PATCH' }) },
+  rejectServiceQuote(id, reason) { return request(`/secretaria/ordenes/${id}/cotizaciones/rechazar`, { method: 'PATCH', body: JSON.stringify({ reason }) }) },
   cancelServiceOrder(id, reason) { return request(`/secretaria/ordenes/${id}/cancelar`, { method: 'PATCH', body: JSON.stringify({ reason }) }) },
+  deliverServiceOrder(id) { return request(`/secretaria/ordenes/${id}/entregar`, { method: 'PATCH' }) },
   downloadServiceOrderReceipt(id) { return download(`/secretaria/ordenes/${id}/comprobante.pdf`, `comprobante-${id}.pdf`) },
   downloadServiceQuote(id, quoteId) { return download(`/secretaria/ordenes/${id}/cotizaciones/${quoteId}.pdf`, `cotizacion-${quoteId}.pdf`) },
   listTechnicianOrders() {
@@ -137,6 +151,8 @@ export const api = {
   listClientOrders() {
     return request('/cliente/ordenes')
   },
+  approveClientServiceQuote(id) { return request(`/cliente/ordenes/${id}/cotizaciones/aprobar`, { method: 'PATCH' }) },
+  rejectClientServiceQuote(id, reason) { return request(`/cliente/ordenes/${id}/cotizaciones/rechazar`, { method: 'PATCH', body: JSON.stringify({ reason }) }) },
   listCustomerVehicles(customerId) {
     return request(`/secretaria/clientes/${customerId}/vehiculos`)
   },
@@ -212,21 +228,13 @@ export const api = {
 }
 
 async function ensureCsrfToken() {
-  if (readCookie('XSRF-TOKEN')) return
-  await request('/auth/csrf', { method: 'GET' }, true)
+  if (csrfToken) return
+  const csrf = await request('/auth/csrf', { method: 'GET' }, true)
+  csrfToken = csrf.token || ''
 }
 
 function csrfHeader() {
-  const token = readCookie('XSRF-TOKEN')
-  return token ? { 'X-XSRF-TOKEN': token } : {}
-}
-
-function readCookie(name) {
-  const prefix = `${encodeURIComponent(name)}=`
-  return document.cookie
-    .split('; ')
-    .find((cookie) => cookie.startsWith(prefix))
-    ?.slice(prefix.length) || ''
+  return csrfToken ? { 'X-XSRF-TOKEN': csrfToken } : {}
 }
 
 function toQuery(params) {

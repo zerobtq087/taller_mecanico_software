@@ -4,13 +4,19 @@ import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
+import java.net.URLConnection;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -58,6 +64,59 @@ public class FileStorageService {
             throw new IllegalArgumentException("Selecciona una foto de la orden");
         }
         return saveImage(file, "service-orders", "No se pudo guardar la foto de la orden");
+    }
+
+    /** Resuelve una evidencia local o una URL HTTPS de Cloudinary para mostrarla sin exponer rutas de disco. */
+    public StoredImage openStoredImage(String storedPath) {
+        if (storedPath != null && storedPath.startsWith("https://")) {
+            return new StoredImage(null, null, URI.create(storedPath));
+        }
+        try {
+            Path file = root.resolve(storedPath == null ? "" : storedPath).normalize();
+            if (!file.startsWith(root) || !Files.isRegularFile(file)) {
+                throw new IllegalArgumentException("La fotografía no está disponible");
+            }
+            String detectedType = Files.probeContentType(file);
+            MediaType mediaType = detectedType == null ? MediaType.APPLICATION_OCTET_STREAM : MediaType.parseMediaType(detectedType);
+            return new StoredImage(new FileSystemResource(file), mediaType, null);
+        } catch (IOException exception) {
+            throw new IllegalArgumentException("La fotografía no está disponible");
+        }
+    }
+
+    /** Lee una evidencia para incluir una miniatura en el comprobante de su orden. */
+    public Optional<byte[]> readStoredImage(String storedPath) {
+        try {
+            if (storedPath != null && storedPath.startsWith("https://")) {
+                URI uri = URI.create(storedPath);
+                if (!"https".equalsIgnoreCase(uri.getScheme()) || !"res.cloudinary.com".equalsIgnoreCase(uri.getHost())) {
+                    return Optional.empty();
+                }
+                URLConnection connection = uri.toURL().openConnection();
+                connection.setConnectTimeout(3000);
+                connection.setReadTimeout(5000);
+                try (InputStream input = connection.getInputStream()) {
+                    return Optional.of(readImageBytes(input));
+                }
+            }
+            Path file = root.resolve(storedPath == null ? "" : storedPath).normalize();
+            if (!file.startsWith(root) || !Files.isRegularFile(file)) {
+                return Optional.empty();
+            }
+            try (InputStream input = Files.newInputStream(file)) {
+                return Optional.of(readImageBytes(input));
+            }
+        } catch (Exception exception) {
+            return Optional.empty();
+        }
+    }
+
+    private byte[] readImageBytes(InputStream input) throws IOException {
+        byte[] bytes = input.readNBytes((int) MAX_IMAGE_BYTES + 1);
+        if (bytes.length > MAX_IMAGE_BYTES) {
+            throw new IOException("La fotografía excede el tamaño permitido");
+        }
+        return bytes;
     }
 
     private String saveImage(MultipartFile file, String folder, String errorMessage) {
@@ -126,4 +185,6 @@ public class FileStorageService {
             default -> ".jpg";
         };
     }
+
+    public record StoredImage(Resource resource, MediaType mediaType, URI redirectUri) { }
 }

@@ -60,6 +60,33 @@ public class ServiceOrder {
     @Column(length = 1200)
     private String vehicleCondition;
 
+    @Column(nullable = false)
+    private boolean hasJack;
+
+    @Column(nullable = false)
+    private boolean hasSpareTire;
+
+    @Column(nullable = false)
+    private boolean damageDents;
+
+    @Column(nullable = false)
+    private boolean damageScratches;
+
+    @Column(nullable = false)
+    private boolean damageBrokenGlass;
+
+    @Column(nullable = false)
+    private boolean damageDamagedHeadlight;
+
+    @Column(nullable = false)
+    private boolean damageOther;
+
+    @Column(length = 1200)
+    private String damageDetails;
+
+    @Column(nullable = false, length = 1200)
+    private String workDescription;
+
     @Column(length = 1200)
     private String belongings;
 
@@ -67,6 +94,8 @@ public class ServiceOrder {
     private String generalNotes;
 
     private Instant estimatedDeliveryAt;
+
+    private Instant deliveredAt;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
@@ -105,12 +134,32 @@ public class ServiceOrder {
     public void setFuelLevel(String fuelLevel) { this.fuelLevel = fuelLevel; }
     public String getVehicleCondition() { return vehicleCondition; }
     public void setVehicleCondition(String vehicleCondition) { this.vehicleCondition = vehicleCondition; }
+    public boolean isHasJack() { return hasJack; }
+    public void setHasJack(boolean hasJack) { this.hasJack = hasJack; }
+    public boolean isHasSpareTire() { return hasSpareTire; }
+    public void setHasSpareTire(boolean hasSpareTire) { this.hasSpareTire = hasSpareTire; }
+    public boolean isDamageDents() { return damageDents; }
+    public void setDamageDents(boolean damageDents) { this.damageDents = damageDents; }
+    public boolean isDamageScratches() { return damageScratches; }
+    public void setDamageScratches(boolean damageScratches) { this.damageScratches = damageScratches; }
+    public boolean isDamageBrokenGlass() { return damageBrokenGlass; }
+    public void setDamageBrokenGlass(boolean damageBrokenGlass) { this.damageBrokenGlass = damageBrokenGlass; }
+    public boolean isDamageDamagedHeadlight() { return damageDamagedHeadlight; }
+    public void setDamageDamagedHeadlight(boolean damageDamagedHeadlight) { this.damageDamagedHeadlight = damageDamagedHeadlight; }
+    public boolean isDamageOther() { return damageOther; }
+    public void setDamageOther(boolean damageOther) { this.damageOther = damageOther; }
+    public String getDamageDetails() { return damageDetails; }
+    public void setDamageDetails(String damageDetails) { this.damageDetails = damageDetails; }
+    public String getWorkDescription() { return workDescription; }
+    public void setWorkDescription(String workDescription) { this.workDescription = workDescription; }
     public String getBelongings() { return belongings; }
     public void setBelongings(String belongings) { this.belongings = belongings; }
     public String getGeneralNotes() { return generalNotes; }
     public void setGeneralNotes(String generalNotes) { this.generalNotes = generalNotes; }
     public Instant getEstimatedDeliveryAt() { return estimatedDeliveryAt; }
     public void setEstimatedDeliveryAt(Instant estimatedDeliveryAt) { this.estimatedDeliveryAt = estimatedDeliveryAt; }
+    public Instant getDeliveredAt() { return deliveredAt; }
+    public void setDeliveredAt(Instant deliveredAt) { this.deliveredAt = deliveredAt; this.updatedAt = Instant.now(); }
     public ServiceOrderStatus getStatus() { return status; }
     public void setStatus(ServiceOrderStatus status) { this.status = status; this.updatedAt = Instant.now(); }
     public Instant getOpenedAt() { return openedAt; }

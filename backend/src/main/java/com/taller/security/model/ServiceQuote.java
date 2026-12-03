@@ -16,6 +16,10 @@ public class ServiceQuote {
     @Column(nullable = false, precision = 12, scale = 2) private BigDecimal subtotal;
     @Column(nullable = false, precision = 12, scale = 2) private BigDecimal tax;
     @Column(nullable = false, precision = 12, scale = 2) private BigDecimal total;
+    @Column(nullable = false, length = 20) private String status = "PENDIENTE";
+    @Column(length = 600) private String decisionReason;
+    private Instant decidedAt;
+    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "decided_by_user_id") private User decidedBy;
     @Column(nullable = false, updatable = false) private Instant createdAt = Instant.now();
     public Long getId() { return id; }
     public ServiceOrder getServiceOrder() { return serviceOrder; }
@@ -34,5 +38,13 @@ public class ServiceQuote {
     public void setTax(BigDecimal tax) { this.tax = tax; }
     public BigDecimal getTotal() { return total; }
     public void setTotal(BigDecimal total) { this.total = total; }
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+    public String getDecisionReason() { return decisionReason; }
+    public void setDecisionReason(String decisionReason) { this.decisionReason = decisionReason; }
+    public Instant getDecidedAt() { return decidedAt; }
+    public void setDecidedAt(Instant decidedAt) { this.decidedAt = decidedAt; }
+    public User getDecidedBy() { return decidedBy; }
+    public void setDecidedBy(User decidedBy) { this.decidedBy = decidedBy; }
     public Instant getCreatedAt() { return createdAt; }
 }

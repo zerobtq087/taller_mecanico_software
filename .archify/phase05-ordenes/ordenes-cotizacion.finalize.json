@@ -2,19 +2,19 @@
   "schemaVersion": 1,
   "ok": false,
   "command": "finalize",
-  "status": "skipped",
+  "status": "fail",
   "type": "workflow",
   "quality": "showcase",
-  "startedAt": "2026-12-01T23:38:21.621Z",
+  "startedAt": "2026-12-02T00:00:01.435Z",
   "specification": {
     "path": "/home/david/Documentos/ChatGPT/taller/.archify/phase05-ordenes/candidate.json",
-    "sha256": "c0543565a89321a960b0ce4eff92327a0d3980e05210193fde7da7e2b18830b3",
-    "bytes": 4211
+    "sha256": "b97462d77eaef3d8bcf04f364deb1fd9df05fdfae87e41fb32a52d025c9f279a",
+    "bytes": 4206
   },
   "artifact": {
     "path": "/home/david/Documentos/ChatGPT/taller/.archify/phase05-ordenes/ordenes-cotizacion.html",
-    "sha256": "67d6e49b45754206388608234d5905440dda16b9d93f06056a529e0e52a0f606",
-    "bytes": 766413
+    "sha256": "5721731ae9134c5e8a3e7776e8db876cd298bd2979dc1b685f14da24b51a8d5b",
+    "bytes": 766393
   },
   "stages": {
     "validate": {
@@ -38,8 +38,8 @@
         "ok": true,
         "command": "validate",
         "specification": {
-          "sha256": "c0543565a89321a960b0ce4eff92327a0d3980e05210193fde7da7e2b18830b3",
-          "bytes": 4211
+          "sha256": "b97462d77eaef3d8bcf04f364deb1fd9df05fdfae87e41fb32a52d025c9f279a",
+          "bytes": 4206
         },
         "validation": {
           "checksPassed": 9,
@@ -54,7 +54,7 @@
     "deliver": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 824,
+      "durationMs": 660,
       "command": [
         "/usr/bin/node",
         "/home/david/.agents/skills/archify/bin/archify.mjs",
@@ -68,19 +68,19 @@
       ],
       "receipt": {
         "schemaVersion": 1,
-        "receiptId": "f90b5ac9-c9ba-46dc-9433-0ed7cfab455e",
+        "receiptId": "682656ae-e3f3-404b-b209-9c07e56c46da",
         "ok": true,
         "command": "deliver",
         "type": "workflow",
         "input": "/home/david/Documentos/ChatGPT/taller/.archify/phase05-ordenes/candidate.json",
         "output": "/home/david/Documentos/ChatGPT/taller/.archify/phase05-ordenes/ordenes-cotizacion.html",
         "specification": {
-          "sha256": "c0543565a89321a960b0ce4eff92327a0d3980e05210193fde7da7e2b18830b3",
-          "bytes": 4211
+          "sha256": "b97462d77eaef3d8bcf04f364deb1fd9df05fdfae87e41fb32a52d025c9f279a",
+          "bytes": 4206
         },
         "artifact": {
-          "sha256": "67d6e49b45754206388608234d5905440dda16b9d93f06056a529e0e52a0f606",
-          "bytes": 766413
+          "sha256": "5721731ae9134c5e8a3e7776e8db876cd298bd2979dc1b685f14da24b51a8d5b",
+          "bytes": 766393
         },
         "validation": {
           "checksPassed": 9,
@@ -106,7 +106,7 @@
     "check": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 223,
+      "durationMs": 188,
       "command": [
         "/usr/bin/node",
         "/home/david/.agents/skills/archify/bin/archify.mjs",
@@ -118,8 +118,8 @@
         "ok": true,
         "file": "/home/david/Documentos/ChatGPT/taller/.archify/phase05-ordenes/ordenes-cotizacion.html",
         "artifact": {
-          "sha256": "67d6e49b45754206388608234d5905440dda16b9d93f06056a529e0e52a0f606",
-          "bytes": 766413
+          "sha256": "5721731ae9134c5e8a3e7776e8db876cd298bd2979dc1b685f14da24b51a8d5b",
+          "bytes": 766393
         },
         "checks": [
           {
@@ -261,13 +261,13 @@
           "issues": []
         },
         "provenance": "current",
-        "deliveryReceiptId": "f90b5ac9-c9ba-46dc-9433-0ed7cfab455e"
+        "deliveryReceiptId": "682656ae-e3f3-404b-b209-9c07e56c46da"
       }
     },
     "browser-check": {
-      "status": "skipped",
-      "exitCode": 2,
-      "durationMs": 23,
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": 24,
       "command": [
         "/usr/bin/node",
         "/home/david/.agents/skills/archify/bin/archify.mjs",
@@ -282,55 +282,58 @@
         "ok": false,
         "command": "browser-check",
         "evidenceKind": "automated-browser",
-        "status": "skipped",
+        "status": "fail",
         "visualReview": "not-requested",
         "provenance": "current",
-        "deliveryReceiptId": "f90b5ac9-c9ba-46dc-9433-0ed7cfab455e",
+        "deliveryReceiptId": "682656ae-e3f3-404b-b209-9c07e56c46da",
         "artifact": {
           "path": "/home/david/Documentos/ChatGPT/taller/.archify/phase05-ordenes/ordenes-cotizacion.html",
-          "sha256": "67d6e49b45754206388608234d5905440dda16b9d93f06056a529e0e52a0f606",
-          "bytes": 766413
+          "sha256": "5721731ae9134c5e8a3e7776e8db876cd298bd2979dc1b685f14da24b51a8d5b",
+          "bytes": 766393
         },
         "state": {
           "detail": "read",
           "motion": "still"
         },
         "chrome": {
-          "status": "unavailable",
+          "status": "not-checked",
           "executable": null
         },
         "diagnostics": [
           {
-            "code": "viewer/chrome-unavailable",
-            "severity": "warning",
-            "message": "Chrome or Chromium is unavailable. Set ARCHIFY_CHROME to its executable path.",
+            "code": "viewer/evidence-path-conflict",
+            "severity": "error",
+            "message": "browser-check will not replace the existing unowned evidence path \"/home/david/Documentos/ChatGPT/taller/.archify/phase05-ordenes/ordenes-cotizacion.browser-check.json\".",
             "subject": {
-              "artifact": "/home/david/Documentos/ChatGPT/taller/.archify/phase05-ordenes/ordenes-cotizacion.html"
+              "artifact": "/home/david/Documentos/ChatGPT/taller/.archify/phase05-ordenes/ordenes-cotizacion.html",
+              "evidencePath": "/home/david/Documentos/ChatGPT/taller/.archify/phase05-ordenes/ordenes-cotizacion.browser-check.json"
             },
             "evidence": {
-              "executable": null
+              "reason": {
+                "code": "ownership-artifact-mismatch"
+              }
             },
             "supportedFixes": [
-              "set ARCHIFY_CHROME to a Chrome or Chromium executable and rerun browser-check"
+              "move the conflicting file aside, or choose a separate --out-dir, then rerun browser-check"
             ]
           }
         ],
         "containment": {
-          "status": "skipped",
+          "status": "fail",
           "policy": "fit-or-reader-declared-readable-vertical-scroll",
           "viewports": []
         },
         "themeStates": {
-          "status": "skipped",
+          "status": "fail",
           "viewports": []
         },
         "readability": {
-          "status": "skipped",
+          "status": "fail",
           "minimumProjectedNodeTextPx": 6,
           "viewports": []
         },
         "viewerChrome": {
-          "status": "skipped",
+          "status": "fail",
           "viewports": []
         },
         "captures": {
@@ -342,23 +345,26 @@
           "receipt": "ordenes-cotizacion.browser-check.json",
           "files": []
         },
-        "error": "Chrome or Chromium is unavailable. Set ARCHIFY_CHROME to its executable path."
+        "error": "browser-check will not replace the existing unowned evidence path \"/home/david/Documentos/ChatGPT/taller/.archify/phase05-ordenes/ordenes-cotizacion.browser-check.json\"."
       }
     }
   },
   "diagnostics": [
     {
-      "code": "viewer/chrome-unavailable",
-      "severity": "warning",
-      "message": "Chrome or Chromium is unavailable. Set ARCHIFY_CHROME to its executable path.",
+      "code": "viewer/evidence-path-conflict",
+      "severity": "error",
+      "message": "browser-check will not replace the existing unowned evidence path \"/home/david/Documentos/ChatGPT/taller/.archify/phase05-ordenes/ordenes-cotizacion.browser-check.json\".",
       "subject": {
-        "artifact": "/home/david/Documentos/ChatGPT/taller/.archify/phase05-ordenes/ordenes-cotizacion.html"
+        "artifact": "/home/david/Documentos/ChatGPT/taller/.archify/phase05-ordenes/ordenes-cotizacion.html",
+        "evidencePath": "/home/david/Documentos/ChatGPT/taller/.archify/phase05-ordenes/ordenes-cotizacion.browser-check.json"
       },
       "evidence": {
-        "executable": null
+        "reason": {
+          "code": "ownership-artifact-mismatch"
+        }
       },
       "supportedFixes": [
-        "set ARCHIFY_CHROME to a Chrome or Chromium executable and rerun browser-check"
+        "move the conflicting file aside, or choose a separate --out-dir, then rerun browser-check"
       ]
     }
   ],
@@ -369,8 +375,8 @@
   },
   "visualReview": "not-requested",
   "failedStage": "browser-check",
-  "finishedAt": "2026-12-01T23:38:22.836Z",
-  "durationMs": 1214,
+  "finishedAt": "2026-12-02T00:00:02.431Z",
+  "durationMs": 996,
   "update": {
     "status": "update_available",
     "installedVersion": "3.0.1",

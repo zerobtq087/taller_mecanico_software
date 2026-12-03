@@ -1,0 +1,50 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Orden, diagnóstico y cotización aprobada",
+    "subtitle": "Flujo versionado desde la recepción hasta la entrega física",
+    "animation": "none",
+    "quality_profile": "showcase",
+    "output": ".archify/ordenes-aprobacion-20261203-030000/ordenes-aprobacion.html"
+  },
+  "lanes": [
+    { "id": "ui", "label": "Pantallas Vue" },
+    { "id": "api", "label": "API y reglas de negocio" },
+    { "id": "data", "label": "Auditoría y documentos" }
+  ],
+  "phases": [
+    { "id": "reception", "label": "Recepción", "fromCol": 0, "toCol": 1 },
+    { "id": "diagnosis", "label": "Diagnóstico", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "quote", "label": "Cotización y decisión", "fromCol": 4, "toCol": 4, "variant": "dashed" },
+    { "id": "delivery", "label": "Decisión y entrega", "fromCol": 5, "toCol": 5 }
+  ],
+  "mainPath": ["orders", "facade", "technician", "service", "quote", "approval", "delivery"],
+  "nodes": [
+    { "id": "orders", "lane": "ui", "col": 0, "type": "frontend", "label": "OrdersModule.vue", "sublabel": "recibe orden y evidencias", "width": 138 },
+    { "id": "facade", "lane": "ui", "col": 1, "type": "frontend", "label": "Facade y API", "sublabel": "peticiones autenticadas", "width": 138 },
+    { "id": "technician", "lane": "ui", "col": 2, "type": "frontend", "label": "TechnicianModule.vue", "sublabel": "inicia y termina diagnóstico", "width": 138 },
+    { "id": "service", "lane": "api", "col": 3, "type": "backend", "label": "ServiceOrderService", "sublabel": "valida estados, dueño y roles", "width": 142 },
+    { "id": "quote", "lane": "api", "col": 4, "type": "backend", "label": "Cotización OR-…-Vn", "sublabel": "pieza + mano de obra + IVA", "tag": "DIAGNOSTICADA", "width": 142 },
+    { "id": "approval", "lane": "ui", "col": 5, "type": "security", "label": "Cliente / personal", "sublabel": "aprueba o rechaza", "tag": "PENDIENTE", "width": 138 },
+    { "id": "delivery", "lane": "api", "col": 5, "type": "backend", "label": "Entrega física", "sublabel": "solo con APROBADA", "tag": "fecha real", "width": 138 },
+    { "id": "database", "lane": "data", "col": 4, "type": "database", "label": "Cotizaciones", "sublabel": "versión, decisión y totales", "width": 142, "yOffset": 48 },
+    { "id": "history", "lane": "data", "col": 5, "type": "database", "label": "service_order_history", "sublabel": "actor, fecha y motivo", "width": 142, "yOffset": -48 },
+    { "id": "pdf", "lane": "data", "col": 5, "type": "external", "label": "OrderPdfService", "sublabel": "PDF unificado bajo demanda", "width": 142, "yOffset": 48 }
+  ],
+  "edges": [
+    { "id": "orders-facade", "from": "orders", "to": "facade", "label": "orden y fotos", "variant": "default" },
+    { "id": "facade-technician", "from": "facade", "to": "technician", "label": "asignación", "variant": "dashed" },
+    { "id": "technician-service", "from": "technician", "to": "service", "label": "EN_DIAGNOSTICO → DIAGNOSTICADA", "variant": "emphasis" },
+    { "id": "service-quote", "from": "service", "to": "quote", "label": "solo con diagnóstico terminado", "variant": "security" },
+    { "id": "quote-approval", "from": "quote", "to": "approval", "label": "COTIZADA", "variant": "emphasis" },
+    { "id": "approval-delivery", "from": "approval", "to": "delivery", "label": "APROBADA", "variant": "security" },
+    { "id": "quote-data", "from": "quote", "to": "database", "label": "guarda V1, V2…", "variant": "dashed", "role": "branch" },
+    { "id": "approval-history", "from": "approval", "to": "history", "label": "decisión / motivo", "variant": "dashed", "role": "branch" },
+    { "id": "history-pdf", "from": "history", "to": "pdf", "label": "PDF con estado vigente", "variant": "dashed", "role": "branch" }
+  ],
+  "cards": [
+    { "dot": "violet", "title": "Reglas de cotización", "items": ["La cotización se habilita únicamente en DIAGNOSTICADA o después de RECHAZADA.", "La pieza del cliente se cotiza en $0.00; su mano de obra es obligatoria.", "Cada rechazo exige motivo y habilita una versión nueva."] },
+    { "dot": "emerald", "title": "Control de entrega", "items": ["El cliente solo decide su propia orden pendiente.", "Toda decisión queda en el historial inmutable.", "No se entrega el vehículo sin una cotización APROBADA."] }
+  ]
+}
