@@ -23,9 +23,11 @@ public class AuthFacade {
     /**
      * Centraliza el login solicitado por Vue y devuelve el JWT con los datos del usuario.
      */
-    public AuthDtos.AuthResponse login(AuthDtos.LoginRequest request) {
+    public AuthDtos.LoginStartResponse login(AuthDtos.LoginRequest request) {
         return authService.login(request);
     }
+    public AuthDtos.AuthResponse verifyLogin(AuthDtos.LoginVerificationRequest request) { return authService.verifyLogin(request); }
+    public AuthDtos.LoginStartResponse resendVerificationCode(String email) { return authService.resendVerificationCode(email); }
 
     /**
      * Orquesta el alta protegida de usuarios desde gerencia o recepcion.

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "3683895e-8b96-4c60-a282-6889560274ad",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "/home/david/Documentos/ChatGPT/taller/.archify/proxy-api-local-20261203-034500/candidate.json",
+  "output": "/home/david/Documentos/ChatGPT/taller/.archify/proxy-api-local-20261203-034500/proxy-api-local.html",
+  "specification": {
+    "sha256": "6ef10601655d00d51a393e65ebe15fab958ec95fb4d4518389258a21642364ea",
+    "bytes": 4310
+  },
+  "artifact": {
+    "sha256": "b75bfc9e63501f8b89605b77b0dbc249eeea75b1011f210679ec0fff2261da4f",
+    "bytes": 755961
+  }
+}

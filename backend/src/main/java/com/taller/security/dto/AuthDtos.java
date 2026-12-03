@@ -3,6 +3,7 @@ package com.taller.security.dto;
 import com.taller.security.model.Role;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.Set;
@@ -23,6 +24,9 @@ public final class AuthDtos {
             @NotBlank String password
     ) {
     }
+
+    public record LoginVerificationRequest(@NotBlank @Email String email, @NotBlank @Pattern(regexp = "^[0-9]{6}$") String code) { }
+    public record LoginStartResponse(String message, boolean verificationRequired) { }
 
     public record ForgotPasswordRequest(@NotBlank @Email String email) {
     }

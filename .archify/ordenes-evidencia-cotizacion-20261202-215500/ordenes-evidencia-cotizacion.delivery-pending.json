@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "command": "deliver",
+  "status": "pending",
+  "receiptId": "1879cf71-0cb6-4bec-b5bd-f4e84b0594bc",
+  "input": "/home/david/Documentos/ChatGPT/taller/.archify/ordenes-evidencia-cotizacion-20261202-215500/candidate.json",
+  "output": "/home/david/Documentos/ChatGPT/taller/.archify/ordenes-evidencia-cotizacion-20261202-215500/ordenes-evidencia-cotizacion.html"
+}

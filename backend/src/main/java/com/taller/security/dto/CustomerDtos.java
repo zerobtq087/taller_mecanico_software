@@ -36,7 +36,8 @@ public final class CustomerDtos {
             @NotBlank @Size(max = 120) String municipality,
             @NotBlank @Size(max = 120) String state,
             @NotBlank @Pattern(regexp = "^[0-9]{5}$") String postalCode,
-            @NotNull Long currentWorkshopId
+            @NotNull Long currentWorkshopId,
+            boolean createPortalAccount
     ) {
     }
 

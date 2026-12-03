@@ -1,0 +1,117 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Flujo local de API mediante proxy",
+    "subtitle": "El navegador usa /api y Vite lo reenvía a Spring Boot",
+    "quality_profile": "showcase",
+    "visual_preset": "signal-flow",
+    "output": ".archify/proxy-api-local-20261203-034500/proxy-api-local.html",
+    "repository": {
+      "url": "https://github.com/zerobtq087/taller_mecanico_software.git",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "2cbf036455a21e869556b935f8958b2b02519393"
+    }
+  },
+  "lanes": [
+    { "id": "browser", "label": "Navegador y Vue" },
+    { "id": "vite", "label": "Servidor Vite local" },
+    { "id": "backend", "label": "Spring Boot local" }
+  ],
+  "phases": [
+    { "id": "request", "label": "Solicitud same-origin", "fromCol": 0, "toCol": 1, "variant": "emphasis" },
+    { "id": "proxy", "label": "Reenvío local", "fromCol": 2, "toCol": 3, "variant": "default" },
+    { "id": "response", "label": "Respuesta de API", "fromCol": 4, "toCol": 5, "variant": "dashed" }
+  ],
+  "mainPath": ["screen", "api", "vite_proxy", "backend_api", "api_response", "screen_result"],
+  "nodes": [
+    {
+      "id": "screen",
+      "lane": "browser",
+      "col": 0,
+      "type": "frontend",
+      "label": "Módulo Vue",
+      "sublabel": "orden, cliente o vehículo",
+      "width": 142,
+      "sources": [{ "path": "frontend/src/components/OrdersModule.vue", "label": "consumo de órdenes" }]
+    },
+    {
+      "id": "api",
+      "lane": "browser",
+      "col": 1,
+      "type": "frontend",
+      "label": "api.js",
+      "sublabel": "usa ruta relativa /api",
+      "tag": "cookies + CSRF",
+      "width": 142,
+      "sources": [{ "path": "frontend/src/services/api.js", "line": 1, "label": "API_URL" }]
+    },
+    {
+      "id": "screen_result",
+      "lane": "browser",
+      "col": 5,
+      "type": "frontend",
+      "label": "Resultado visible",
+      "sublabel": "respuesta o error de negocio",
+      "width": 142,
+      "sources": [{ "path": "frontend/src/services/api.js", "line": 20, "end_line": 33, "label": "manejo de respuesta" }]
+    },
+    {
+      "id": "vite_proxy",
+      "lane": "vite",
+      "col": 2,
+      "type": "messagebus",
+      "label": "Proxy /api",
+      "sublabel": "target localhost:8080",
+      "tag": "solo desarrollo",
+      "width": 152,
+      "sources": [{ "path": "frontend/vite.config.js", "line": 6, "end_line": 9, "label": "servidor local" }]
+    },
+    {
+      "id": "backend_api",
+      "lane": "backend",
+      "col": 3,
+      "type": "backend",
+      "label": "Spring Boot /api",
+      "sublabel": "autenticación y módulos",
+      "width": 150,
+      "sources": [{ "path": "backend/src/main/java/com/taller/security/config/SecurityConfig.java", "line": 83, "end_line": 90, "label": "rutas protegidas" }]
+    },
+    {
+      "id": "api_response",
+      "lane": "backend",
+      "col": 4,
+      "type": "security",
+      "label": "Respuesta protegida",
+      "sublabel": "cookie y token CSRF",
+      "width": 150,
+      "sources": [{ "path": "frontend/src/services/api.js", "line": 235, "end_line": 244, "label": "obtención de CSRF" }]
+    }
+  ],
+  "edges": [
+    { "id": "screen-api", "from": "screen", "to": "api", "label": "operación", "variant": "emphasis", "role": "main" },
+    { "id": "api-vite", "from": "api", "to": "vite_proxy", "label": "fetch /api", "variant": "emphasis", "role": "main" },
+    { "id": "vite-backend", "from": "vite_proxy", "to": "backend_api", "label": "reenvía HTTP", "variant": "default", "role": "main" },
+    { "id": "backend-response", "from": "backend_api", "to": "api_response", "label": "JSON + cookie", "variant": "security", "role": "main" },
+    { "id": "response-result", "from": "api_response", "to": "screen_result", "label": "misma sesión", "variant": "emphasis", "role": "main" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Resultado",
+      "items": [
+        "El navegador ya no llama directo al puerto 8080",
+        "Producción conserva el mismo prefijo /api mediante su proxy"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Límite",
+      "items": [
+        "Spring Boot debe estar activo en localhost:8080",
+        "Vite aplica el proxy solo mientras ejecuta yarn dev"
+      ]
+    }
+  ]
+}

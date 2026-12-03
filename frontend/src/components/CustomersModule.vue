@@ -88,7 +88,7 @@
 
     <v-dialog v-model="formDialog" max-width="1040" aria-label="Formulario de cliente">
       <v-card class="dialog-card dialog-card--form">
-        <v-card-title>{{ editingId ? 'Editar cliente' : 'Alta de cliente' }}</v-card-title>
+          <v-card-title>{{ editingId ? 'Editar cliente' : 'Alta de cliente' }}</v-card-title>
         <v-card-text>
           <v-form class="data-form" @submit.prevent="saveCustomer">
             <div class="form-grid">
@@ -147,6 +147,12 @@
                 label="Talleres asociados *"
                 multiple
                 chips
+              />
+              <v-checkbox
+                v-if="!editingId"
+                v-model="form.createPortalAccount"
+                label="Crear acceso al portal del cliente y enviar credenciales por correo"
+                hide-details
               />
             </div>
             <div class="photo-uploader compact-photo">
@@ -1277,6 +1283,7 @@ function emptyForm() {
     state: '',
     postalCode: '',
     currentWorkshopId: null,
+    createPortalAccount: false,
     workshopIds: [],
   }
 }

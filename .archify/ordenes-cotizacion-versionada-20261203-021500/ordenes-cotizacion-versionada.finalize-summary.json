@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "workflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "/home/david/Documentos/ChatGPT/taller/.archify/ordenes-cotizacion-versionada-20261203-021500/candidate.json",
+    "sha256": "1e4687e8808f05979e48489af1269a576f21dc2d72042aca279c06b1a3f995b2",
+    "bytes": 4117
+  },
+  "artifact": {
+    "path": "/home/david/Documentos/ChatGPT/taller/.archify/ordenes-cotizacion-versionada-20261203-021500/ordenes-cotizacion-versionada.html"
+  },
+  "gates": {
+    "validate": "not-run",
+    "deliver": "fail",
+    "check": "not-run",
+    "browser-check": "not-run"
+  },
+  "failedStage": "deliver",
+  "diagnostics": [
+    {
+      "code": "finalize/stage-failure",
+      "severity": "error",
+      "message": "The deliver stage did not complete successfully.",
+      "subject": {
+        "stage": "deliver"
+      },
+      "evidence": {
+        "exitCode": 1,
+        "reason": "Command failed: /usr/bin/node /home/david/.agents/skills/archify/bin/archify.mjs deliver workflow /home/david/Documentos/ChatGPT/taller/.archify/ordenes-cotizacion-versionada-20261203-021500/candidate.json /home/david/Documentos/ChatGPT/taller/.archify/ordenes-cotizacion-versionada-20261203-021500/ordenes-cotizacion-versionada.html --quality showcase --repo-root /home/david/Documentos/ChatGPT/taller --json\n"
+      },
+      "supportedFixes": [
+        "use the compact finalize summary to repair the named subject in place, then rerun finalize once"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/home/david/Documentos/ChatGPT/taller/.archify/ordenes-cotizacion-versionada-20261203-021500/ordenes-cotizacion-versionada.finalize.json",
+    "summaryReceipt": "/home/david/Documentos/ChatGPT/taller/.archify/ordenes-cotizacion-versionada-20261203-021500/ordenes-cotizacion-versionada.finalize-summary.json"
+  },
+  "update": {
+    "status": "unavailable",
+    "installedVersion": null,
+    "availableVersion": null,
+    "releaseNotes": null,
+    "checkedAt": null,
+    "source": null,
+    "noticeRequired": false,
+    "noticeText": null,
+    "reason": "check-failed"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 560
+}

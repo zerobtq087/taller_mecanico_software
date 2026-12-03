@@ -1,0 +1,44 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Diagnóstico y cotización al 15 %",
+    "subtitle": "Transición operativa desde una orden asignada hasta su aprobación",
+    "animation": "none",
+    "quality_profile": "showcase",
+    "output": ".archify/ordenes-diagnostico-15pct-20261203-033000/ordenes-diagnostico-15pct.html"
+  },
+  "lanes": [
+    { "id": "ui", "label": "Pantallas Vue" },
+    { "id": "application", "label": "API y reglas" },
+    { "id": "records", "label": "Datos y evidencia" }
+  ],
+  "phases": [
+    { "id": "assignment", "label": "Asignación", "fromCol": 0, "toCol": 1 },
+    { "id": "diagnosis", "label": "Diagnóstico", "fromCol": 2, "toCol": 2, "variant": "emphasis" },
+    { "id": "quote", "label": "Cotización", "fromCol": 3, "toCol": 4, "variant": "dashed" }
+  ],
+  "mainPath": ["orders", "api", "technician", "service", "quote", "approval"],
+  "nodes": [
+    { "id": "orders", "lane": "ui", "col": 0, "type": "frontend", "label": "OrdersModule.vue", "sublabel": "Enviar a diagnóstico", "width": 140 },
+    { "id": "api", "lane": "application", "col": 1, "type": "backend", "label": "PATCH diagnóstico", "sublabel": "GERENTE / SECRETARIO / RECEPCIONISTA", "width": 144 },
+    { "id": "technician", "lane": "ui", "col": 2, "type": "frontend", "label": "TechnicianModule.vue", "sublabel": "registra y termina diagnóstico", "width": 144 },
+    { "id": "service", "lane": "application", "col": 3, "type": "backend", "label": "ServiceOrderService", "sublabel": "solo DIAGNOSTICADA cotiza", "width": 144 },
+    { "id": "quote", "lane": "ui", "col": 4, "type": "frontend", "label": "Tabla de cotización", "sublabel": "mano de obra automática 15 %", "tag": "OR-Vn", "width": 144 },
+    { "id": "approval", "lane": "application", "col": 4, "type": "security", "label": "Aprobación", "sublabel": "cliente o personal autorizado", "tag": "APROBADA", "width": 144, "yOffset": 48 },
+    { "id": "database", "lane": "records", "col": 3, "type": "database", "label": "Cotización versionada", "sublabel": "pieza $0 cliente + instalación", "width": 144, "yOffset": 48 },
+    { "id": "pdf", "lane": "records", "col": 4, "type": "external", "label": "PDF unificado", "sublabel": "importe, IVA y estado", "width": 144, "yOffset": -48 }
+  ],
+  "edges": [
+    { "id": "send", "from": "orders", "to": "api", "label": "ASIGNADA", "variant": "emphasis" },
+    { "id": "assigned", "from": "api", "to": "technician", "label": "EN_DIAGNOSTICO", "variant": "security" },
+    { "id": "finished", "from": "technician", "to": "service", "label": "DIAGNOSTICADA", "variant": "emphasis" },
+    { "id": "calculated", "from": "service", "to": "quote", "label": "valida y calcula 15 %", "variant": "security" },
+    { "id": "approve", "from": "quote", "to": "approval", "label": "COTIZADA", "variant": "default" },
+    { "id": "persist", "from": "service", "to": "database", "label": "audita versión", "variant": "dashed", "role": "branch" },
+    { "id": "document", "from": "quote", "to": "pdf", "label": "descarga PDF", "variant": "dashed", "role": "branch" }
+  ],
+  "cards": [
+    { "dot": "violet", "title": "Reglas", "items": ["No se habilita la cotización sin diagnóstico terminado.", "La pieza del cliente no se cobra, pero su valor de referencia calcula el 15 %.", "El backend recalcula el importe para no depender de la vista."] }
+  ]
+}

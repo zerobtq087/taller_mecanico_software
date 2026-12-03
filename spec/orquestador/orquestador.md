@@ -9,7 +9,6 @@ requires:
   - frontend/frontend.md
   - documentador/documentador-backend.md
   - documentador/documentador-frontend.md
-  - ../.agents/skills/securecoder-review/SKILL.md
 ---
 
 # Agente orquestador — Arquitectura basada en SPEC

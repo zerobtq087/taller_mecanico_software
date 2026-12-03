@@ -1,0 +1,114 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Órdenes: evidencias y cotización",
+    "subtitle": "Carga múltiple, evidencia protegida y cotización versionada en el PDF",
+    "animation": "none",
+    "quality_profile": "showcase",
+    "output": ".archify/ordenes-evidencia-cotizacion-20261202-215500/ordenes-evidencia-cotizacion.html"
+  },
+  "lanes": [
+    { "id": "ui", "label": "Recepción / interfaz" },
+    { "id": "application", "label": "API y reglas de negocio" },
+    { "id": "evidence", "label": "Evidencias y documentos" }
+  ],
+  "phases": [
+    { "id": "capture", "label": "Captura", "fromCol": 0, "toCol": 1 },
+    { "id": "control", "label": "Validación y persistencia", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "delivery", "label": "Consulta y PDF", "fromCol": 4, "toCol": 5, "variant": "dashed" }
+  ],
+  "mainPath": ["orders-view", "facade", "orders-api", "orders-service", "evidence-store", "evidence-view"],
+  "nodes": [
+    {
+      "id": "orders-view",
+      "lane": "ui",
+      "col": 0,
+      "type": "frontend",
+      "label": "OrdersModule.vue",
+      "sublabel": "fotos y tabla de renglones",
+      "width": 120
+    },
+    {
+      "id": "facade",
+      "lane": "ui",
+      "col": 1,
+      "type": "frontend",
+      "label": "workshopFacade",
+      "sublabel": "contrato de órdenes",
+      "width": 120
+    },
+    {
+      "id": "orders-api",
+      "lane": "application",
+      "col": 2,
+      "type": "backend",
+      "label": "API de orden",
+      "sublabel": "multipart, consulta y PDF",
+      "width": 120
+    },
+    {
+      "id": "orders-service",
+      "lane": "application",
+      "col": 3,
+      "type": "backend",
+      "label": "Servicio de orden",
+      "sublabel": "audita, versiona y calcula",
+      "width": 120
+    },
+    {
+      "id": "evidence-store",
+      "lane": "evidence",
+      "col": 4,
+      "type": "cloud",
+      "label": "FileStorageService",
+      "sublabel": "disco local o Cloudinary",
+      "tag": "máximo 10 MB",
+      "width": 120,
+      "yOffset": -48
+    },
+    {
+      "id": "evidence-view",
+      "lane": "evidence",
+      "col": 5,
+      "type": "security",
+      "label": "Fotos protegidas",
+      "sublabel": "solo de la orden",
+      "width": 120,
+      "yOffset": -48
+    },
+    {
+      "id": "pdf-service",
+      "lane": "evidence",
+      "col": 4,
+      "type": "backend",
+      "label": "Generador PDF",
+      "sublabel": "miniaturas, IVA y total",
+      "width": 120,
+      "yOffset": 48
+    },
+    {
+      "id": "pdf-client",
+      "lane": "evidence",
+      "col": 5,
+      "type": "external",
+      "label": "PDF descargable",
+      "sublabel": "recepción o cotización",
+      "width": 120,
+      "yOffset": 48
+    }
+  ],
+  "edges": [
+    { "id": "ui-facade", "from": "orders-view", "to": "facade", "label": "crear / renglones / fotos", "variant": "default" },
+    { "id": "facade-api", "from": "facade", "to": "orders-api", "label": "REST /api", "variant": "emphasis" },
+    { "id": "api-service", "from": "orders-api", "to": "orders-service", "label": "rol autorizado", "variant": "security" },
+    { "id": "service-store", "from": "orders-service", "to": "evidence-store", "label": "valida y guarda evidencia", "variant": "emphasis" },
+    { "id": "store-view", "from": "evidence-store", "to": "evidence-view", "label": "archivo o URL HTTPS", "variant": "default" },
+    { "id": "api-pdf", "from": "orders-api", "to": "pdf-service", "label": "solicita comprobante", "variant": "dashed", "role": "branch" },
+    { "id": "pdf-download", "from": "pdf-service", "to": "pdf-client", "label": "OR-Vn, IVA, total y firmas", "variant": "emphasis" }
+  ],
+  "cards": [
+    { "dot": "violet", "title": "Reglas aplicadas", "items": ["La carga inicial y posterior admite varias imágenes.", "El PDF usa miniaturas de evidencia, no archivos embebidos en la base.", "Piezas del cliente quedan visibles con importe $0.00."] },
+    { "dot": "emerald", "title": "Cotización y entrega", "items": ["Cada versión conserva el folio OR-…-Vn y no reemplaza la anterior.", "Entregar vehículo registra fecha real y auditoría solo después de cotizar."] }
+  ]
+}

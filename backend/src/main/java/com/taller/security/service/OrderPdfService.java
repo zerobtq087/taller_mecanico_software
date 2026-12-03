@@ -20,6 +20,7 @@ import com.taller.security.dto.ServiceOrderDtos.PhotoResponse;
 import com.taller.security.dto.ServiceOrderDtos.QuoteLineResponse;
 import com.taller.security.dto.ServiceOrderDtos.QuoteResponse;
 import com.taller.security.dto.ServiceOrderDtos.ServiceOrderResponse;
+import com.taller.security.dto.ServiceOrderDtos.InspectionResponse;
 import java.awt.Color;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -69,6 +70,7 @@ public class OrderPdfService {
             addClientAndVehicle(document, order);
             addReception(document, order);
             addService(document, order);
+            addChecklist(document, order);
             addQuote(document, order, quote);
             signatures(document, quote == null ? "Nombre y firma del cliente" : "Nombre y firma del cliente – Acepto la cotización", quote == null ? "Recibió" : "Recibió / " + safe(order.mechanicName()));
             document.close();
@@ -229,6 +231,33 @@ public class OrderPdfService {
         document.add(text("Subtotal de trabajos extra: " + money(extraSubtotal), 8.5f, true, Color.DARK_GRAY));
         addQuoteNotesAndTotals(document, order, quote);
     }
+
+    private void addChecklist(Document document, ServiceOrderResponse order) throws Exception {
+        document.add(text("Checklist de diagnóstico", 11, true, PRIMARY));
+        if (order.inspections().isEmpty()) {
+            document.add(text("Checklist pendiente de diagnóstico.", 8.5f, false, Color.DARK_GRAY));
+            document.add(space());
+            return;
+        }
+        PdfPTable table = new PdfPTable(new float[]{1.3f, 1.1f, 3.1f});
+        table.setWidthPercentage(100); table.setSplitRows(true);
+        table.addCell(header("Punto")); table.addCell(header("Resultado")); table.addCell(header("Comentario"));
+        int index = 0;
+        for (InspectionResponse item : order.inspections()) {
+            Color background = index++ % 2 == 0 ? Color.WHITE : STRIPE;
+            table.addCell(body(inspectionName(item.code()), Element.ALIGN_LEFT, background));
+            table.addCell(body(inspectionResult(item.result().name()), Element.ALIGN_LEFT, background));
+            table.addCell(body(safe(item.comment()), Element.ALIGN_LEFT, background));
+        }
+        document.add(table);
+        document.add(text("Hallazgos generales: " + safe(order.diagnosisSummary()), 8.5f, false, Color.BLACK));
+        document.add(space());
+    }
+
+    private String inspectionName(String code) {
+        return switch (code) { case "FRENOS" -> "Frenos"; case "BOLSAS_AIRE" -> "Bolsas de aire"; case "ACEITE_LIQUIDOS" -> "Aceite y líquidos"; case "LUCES" -> "Luces"; case "LLANTAS_ROTACION" -> "Llantas y rotación"; case "FILTRO_AIRE" -> "Filtro de aire"; case "BATERIA" -> "Batería"; case "SUSPENSION" -> "Suspensión"; default -> "Otros"; };
+    }
+    private String inspectionResult(String value) { return switch (value) { case "REQUIERE_ATENCION" -> "Requiere atención"; default -> title(value); }; }
 
     private void addQuoteNotesAndTotals(Document document, ServiceOrderResponse order, QuoteResponse quote) throws Exception {
         PdfPTable lower = new PdfPTable(new float[]{3, 1.35f});

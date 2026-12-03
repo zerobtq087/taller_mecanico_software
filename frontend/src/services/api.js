@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api'
+const API_URL = import.meta.env.VITE_API_URL || '/api'
 let csrfToken = ''
 
 async function request(path, options = {}, skipCsrf = false) {
@@ -64,6 +64,12 @@ async function download(path, filename) {
 export const api = {
   login(payload) {
     return request('/auth/login', { method: 'POST', body: JSON.stringify(payload) })
+  },
+  verifyLogin(payload) {
+    return request('/auth/login/verify', { method: 'POST', body: JSON.stringify(payload) })
+  },
+  resendLoginCode(email) {
+    return request('/auth/login/resend', { method: 'POST', body: JSON.stringify({ email }) })
   },
   logout() {
     return request('/auth/logout', { method: 'POST' })
@@ -147,6 +153,13 @@ export const api = {
   },
   updateTechnicianFault(orderId, faultId, payload) {
     return request(`/tecnico/ordenes/${orderId}/fallas/${faultId}`, { method: 'PATCH', body: JSON.stringify(payload) })
+  },
+  saveTechnicianChecklist(orderId, payload) {
+    return request(`/tecnico/ordenes/${orderId}/checklist`, { method: 'PUT', body: JSON.stringify(payload) })
+  },
+  uploadTechnicianChecklistPhoto(orderId, code, photo) {
+    const fd = new FormData(); fd.append('photo', photo)
+    return request(`/tecnico/ordenes/${orderId}/checklist/${code}/foto`, { method: 'POST', body: fd })
   },
   listClientOrders() {
     return request('/cliente/ordenes')

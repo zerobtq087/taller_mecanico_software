@@ -100,6 +100,7 @@ Flujo: `controller → facade → service → repository → MySQL`. La edición
 | `vehicle_audits` | Acción, motivo, instantáneas antes/después y ejecutor | Rastro inmutable de actualización, desactivación y activación; no referencia ni altera órdenes de servicio. |
 | `service_orders` | Cliente, vehículo, taller, técnico, estatus y fechas | Conserva la orden asignada; referencias restrictivas para preservar historial. |
 | `service_order_faults` | Falla, diagnóstico, estatus y técnico reportante | Pertenece a una orden y solo se modifica mientras esta no esté cerrada. |
+| `service_order_inspections` | Checklist de diagnóstico, resultado, comentario y evidencia | Una fila inmutable por punto de inspección y orden; el técnico solo puede guardarlo en diagnóstico. |
 | `service_quotes` y `service_quote_lines` | Versión, vigencia, importes y renglones | Una versión por orden; el folio usa `OR-…-Vn`. Los renglones de pieza guardan quién la proporciona. |
 | `status_catalog` | Valor y descripción de estatus | Referenciado por clientes y vehículos. |
 
@@ -159,7 +160,7 @@ La consulta muestra los talleres asociados al propietario actual. El modelo `veh
 
 ## Fase 05: órdenes y cotizaciones
 
-`ServiceOrderController` expone la administración de órdenes bajo `/api/secretaria/ordenes`; delega a `ServiceOrderFacade`, que mantiene el patrón controller → facade → service → repository. `ServiceOrderService` valida propiedad cliente/vehículo, evita órdenes abiertas duplicadas, asigna mecánicos activos, registra auditoría y crea versiones de cotización. Cada versión usa el folio de la orden (`OR-…-Vn`); una pieza proporcionada por `CLIENTE` conserva precio de pieza en cero, pero requiere mano de obra de instalación mayor a cero. `OrderPdfService` genera el documento unificado de recepción y cotización en memoria con OpenPDF.
+`ServiceOrderController` expone la administración de órdenes bajo `/api/secretaria/ordenes`; delega a `ServiceOrderFacade`, que mantiene el patrón controller → facade → service → repository. `ServiceOrderService` valida propiedad cliente/vehículo, evita órdenes abiertas duplicadas, asigna mecánicos activos, registra auditoría y crea versiones de cotización. Cada versión usa el folio de la orden (`OR-…-Vn`); en las piezas, la mano de obra se calcula en el backend al 15 % del precio o valor de referencia. Una pieza proporcionada por `CLIENTE` conserva precio de pieza en cero, pero cobra ese 15 % de instalación. `OrderPdfService` genera el documento unificado de recepción y cotización en memoria con OpenPDF.
 
 Las entidades nuevas `ServiceOrderWork`, `ServiceOrderPart`, `ServiceOrderPhoto`, `ServiceOrderHistory`, `ServiceQuote` y `ServiceQuoteLine` conservan el detalle operativo sin borrar versiones ni historial. Las fotografías se escriben mediante `FileStorageService` y las rutas se almacenan en `service_order_photos`. `GET /api/secretaria/ordenes/{ordenId}/fotos/{fotoId}` comprueba que la evidencia pertenezca a la orden antes de entregarla; sirve la copia local o redirige a la URL HTTPS de Cloudinary cuando aplique.
 
@@ -167,6 +168,9 @@ Roles: GERENTE, SECRETARIO y RECEPCIONISTA administran órdenes; MECANICO accede
 
 La recepción multipart de `POST /api/secretaria/ordenes` recibe el DTO `request` y una o más partes `photos`; exige técnico activo, kilometraje, gasolina, fecha estimada y evidencia fotográfica. Se pueden añadir más evidencias posteriormente y cada una queda auditada. Un mecánico asignado inicia y termina su propio diagnóstico; solo después se puede crear una cotización. `PATCH /api/secretaria/ordenes/{id}/cotizaciones/aprobar` y `/rechazar` permiten a GERENTE, SECRETARIO o RECEPCIONISTA registrar la decisión; las rutas equivalentes bajo `/api/cliente/ordenes/{id}` verifican la pertenencia de la orden al CLIENTE autenticado. El rechazo exige motivo, queda auditado y habilita una nueva versión. `PATCH /api/secretaria/ordenes/{id}/entregar` registra la entrega física, su hora real y la auditoría únicamente cuando la orden está `APROBADA`. El comprobante PDF muestra la última cotización vigente o la leyenda **Cotización pendiente**; incorpora miniaturas de evidencias locales o de Cloudinary, recepción, servicio, diagnóstico, tabla de cotización, notas de piezas, importes, estado y firmas. La descarga por versión conserva el mismo diseño usando la versión solicitada.
 
+La fase 06 incorpora `PUT /api/tecnico/ordenes/{id}/checklist` y `POST /api/tecnico/ordenes/{id}/checklist/{code}/foto`, ambos limitados al mecánico asignado. `AuthService` no emite JWT al validar contraseña: guarda un hash BCrypt de un código de seis dígitos, lo expira a los diez minutos y solo `POST /api/auth/login/verify` completa el inicio de sesión. `MailNotificationService` usa SMTP configurable y absorbe errores de envío para no afectar transacciones del taller.
+
 | Fecha | Cambio | Archivos |
 | --- | --- | --- |
 | 2026-12-03 | Añadidas aprobación/rechazo auditados de cotización, versiones posteriores al rechazo, mano de obra por pieza y entrega condicionada a aprobación. | `ServiceOrderController`, `ClientPortalController`, `ServiceOrderFacade`, `ServiceOrderService`, DTOs, entidades de cotización, esquemas y `OrderPdfService`. |
+| 2026-12-03 | Mano de obra calculada de forma autoritativa al 15 % del precio o valor de referencia por pieza. | `ServiceOrderService`, `OrderPdfServiceTest`. |

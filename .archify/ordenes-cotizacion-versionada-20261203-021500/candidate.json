@@ -1,0 +1,47 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Órdenes: cotización versionada y PDF",
+    "subtitle": "Renglones precargados, evidencia protegida y entrega posterior a la cotización",
+    "animation": "none",
+    "quality_profile": "showcase",
+    "output": ".archify/ordenes-cotizacion-versionada-20261203-021500/ordenes-cotizacion-versionada.html"
+  },
+  "lanes": [
+    { "id": "ui", "label": "Recepción / interfaz" },
+    { "id": "application", "label": "API y reglas de negocio" },
+    { "id": "evidence", "label": "Evidencias y documento" }
+  ],
+  "phases": [
+    { "id": "capture", "label": "Captura", "fromCol": 0, "toCol": 1 },
+    { "id": "quote", "label": "Validación y versión", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "pdf", "label": "PDF y entrega", "fromCol": 4, "toCol": 5, "variant": "dashed" }
+  ],
+  "mainPath": ["order-view", "facade", "order-api", "order-service", "pdf-service", "pdf-client"],
+  "nodes": [
+    { "id": "order-view", "lane": "ui", "col": 0, "type": "frontend", "label": "OrdersModule.vue", "sublabel": "renglones, totales y fotos", "width": 132 },
+    { "id": "facade", "lane": "ui", "col": 1, "type": "frontend", "label": "workshopFacade", "sublabel": "contrato REST de órdenes", "width": 132 },
+    { "id": "order-api", "lane": "application", "col": 2, "type": "backend", "label": "API de órdenes", "sublabel": "roles autorizados", "width": 132 },
+    { "id": "order-service", "lane": "application", "col": 3, "type": "backend", "label": "ServiceOrderService", "sublabel": "valida, audita y versiona", "width": 132 },
+    { "id": "quote-store", "lane": "application", "col": 4, "type": "database", "label": "service_quotes", "sublabel": "OR-…-Vn inmutable", "tag": "IVA 16 %", "width": 132, "yOffset": -48 },
+    { "id": "evidence-store", "lane": "evidence", "col": 3, "type": "cloud", "label": "FileStorageService", "sublabel": "disco local o Cloudinary", "tag": "máximo 10 MB", "width": 132, "yOffset": -48 },
+    { "id": "pdf-service", "lane": "evidence", "col": 4, "type": "backend", "label": "OrderPdfService", "sublabel": "miniaturas, IVA y firmas", "width": 132, "yOffset": 48 },
+    { "id": "pdf-client", "lane": "evidence", "col": 5, "type": "external", "label": "PDF descargable", "sublabel": "orden y cotización vigente", "width": 132, "yOffset": 48 },
+    { "id": "delivery", "lane": "application", "col": 5, "type": "security", "label": "Entrega física", "sublabel": "solo si está cotizada", "width": 132, "yOffset": -48 }
+  ],
+  "edges": [
+    { "id": "view-facade", "from": "order-view", "to": "facade", "label": "renglones y fotos", "variant": "default" },
+    { "id": "facade-api", "from": "facade", "to": "order-api", "label": "REST /api", "variant": "emphasis" },
+    { "id": "api-service", "from": "order-api", "to": "order-service", "label": "GERENTE / SECRETARIO / RECEPCIONISTA", "variant": "security" },
+    { "id": "service-quote", "from": "order-service", "to": "quote-store", "label": "versiona OR-Vn", "variant": "emphasis" },
+    { "id": "service-evidence", "from": "order-service", "to": "evidence-store", "label": "guarda evidencia", "variant": "dashed", "role": "branch" },
+    { "id": "service-pdf", "from": "order-service", "to": "pdf-service", "label": "solicita documento", "variant": "dashed", "role": "branch" },
+    { "id": "pdf-download", "from": "pdf-service", "to": "pdf-client", "label": "totales y firmas", "variant": "emphasis" },
+    { "id": "quoted-delivery", "from": "quote-store", "to": "delivery", "label": "COTIZADA", "variant": "security" }
+  ],
+  "cards": [
+    { "dot": "violet", "title": "Reglas de cotización", "items": ["Piezas y trabajos extra precargan la tabla.", "Una pieza del cliente se muestra con importe $0.00.", "Cantidad y precio se validan antes de crear la versión."] },
+    { "dot": "emerald", "title": "Documento y entrega", "items": ["El PDF muestra la cotización vigente o Cotización pendiente.", "Incluye miniaturas de evidencias sin guardar el PDF.", "La entrega registra fecha real y auditoría después de cotizar."] }
+  ]
+}

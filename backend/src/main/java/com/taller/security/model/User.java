@@ -49,6 +49,13 @@ public class User {
 
     private Instant passwordResetExpiresAt;
 
+    @Column(length = 96)
+    private String loginVerificationCode;
+    private Instant loginVerificationExpiresAt;
+    private Integer loginVerificationAttempts = 0;
+    private Integer loginVerificationResends = 0;
+    private Instant loginVerificationSentAt;
+
     @Column(nullable = false)
     private long sessionVersion;
 
@@ -116,6 +123,16 @@ public class User {
     public void setPasswordResetExpiresAt(Instant passwordResetExpiresAt) {
         this.passwordResetExpiresAt = passwordResetExpiresAt;
     }
+    public String getLoginVerificationCode() { return loginVerificationCode; }
+    public void setLoginVerificationCode(String loginVerificationCode) { this.loginVerificationCode = loginVerificationCode; }
+    public Instant getLoginVerificationExpiresAt() { return loginVerificationExpiresAt; }
+    public void setLoginVerificationExpiresAt(Instant loginVerificationExpiresAt) { this.loginVerificationExpiresAt = loginVerificationExpiresAt; }
+    public Integer getLoginVerificationAttempts() { return loginVerificationAttempts; }
+    public void setLoginVerificationAttempts(Integer loginVerificationAttempts) { this.loginVerificationAttempts = loginVerificationAttempts; }
+    public Integer getLoginVerificationResends() { return loginVerificationResends; }
+    public void setLoginVerificationResends(Integer loginVerificationResends) { this.loginVerificationResends = loginVerificationResends; }
+    public Instant getLoginVerificationSentAt() { return loginVerificationSentAt; }
+    public void setLoginVerificationSentAt(Instant loginVerificationSentAt) { this.loginVerificationSentAt = loginVerificationSentAt; }
 
     public long getSessionVersion() {
         return sessionVersion;

@@ -1,0 +1,45 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Fase 06: diagnóstico, cotización y acceso seguro",
+    "subtitle": "Checklist técnico, versiones de cotización, correo y verificación en dos pasos",
+    "animation": "none",
+    "quality_profile": "showcase",
+    "output": ".archify/fase06-diagnostico-cotizacion-2fa/fase06-diagnostico-cotizacion-2fa.html"
+  },
+  "lanes": [
+    { "id": "users", "label": "Personas y pantallas" },
+    { "id": "backend", "label": "Spring Boot y reglas" },
+    { "id": "services", "label": "Datos, PDF y correo" }
+  ],
+  "phases": [
+    { "id": "access", "label": "Acceso seguro", "fromCol": 0, "toCol": 1, "variant": "security" },
+    { "id": "diagnosis", "label": "Diagnóstico", "fromCol": 2, "toCol": 2, "variant": "emphasis" },
+    { "id": "quote", "label": "Cotización y respuesta", "fromCol": 3, "toCol": 5, "variant": "dashed" }
+  ],
+  "mainPath": ["login", "twofactor", "mechanic", "checklist"],
+  "nodes": [
+    { "id": "login", "lane": "users", "col": 0, "type": "frontend", "label": "Inicio de sesión", "sublabel": "correo y contraseña", "width": 142 },
+    { "id": "twofactor", "lane": "backend", "col": 1, "type": "security", "label": "Código de 6 dígitos", "sublabel": "vence, un solo uso y bloqueo", "width": 150 },
+    { "id": "mailpit", "lane": "services", "col": 1, "type": "external", "label": "Mailpit / SMTP", "sublabel": "código y notificaciones", "width": 146 },
+    { "id": "mechanic", "lane": "users", "col": 2, "type": "frontend", "label": "Mecánico", "sublabel": "TechnicianModule.vue", "width": 142 },
+    { "id": "checklist", "lane": "backend", "col": 2, "type": "backend", "label": "Checklist persistente", "sublabel": "9 puntos + hallazgos + foto", "width": 154 },
+    { "id": "quote", "lane": "users", "col": 3, "type": "frontend", "label": "Cotización Vn", "sublabel": "precarga atención y urgentes", "tag": "OR-...-Vn", "width": 150 },
+    { "id": "records", "lane": "services", "col": 4, "type": "database", "label": "Orden y auditoría", "sublabel": "checklist, versiones y decisión", "width": 154 },
+    { "id": "customer", "lane": "users", "col": 4, "type": "frontend", "label": "Portal del cliente", "sublabel": "consulta, aprueba o rechaza", "width": 154 },
+    { "id": "pdf", "lane": "services", "col": 5, "type": "external", "label": "PDF y correo", "sublabel": "orden, checklist y cotización", "width": 154 }
+  ],
+  "edges": [
+    { "id": "verify", "from": "login", "to": "twofactor", "label": "credenciales válidas", "variant": "security" },
+    { "id": "send-code", "from": "twofactor", "to": "mailpit", "label": "envía código", "variant": "dashed", "role": "branch" },
+    { "id": "diagnose", "from": "twofactor", "to": "mechanic", "label": "sesión autenticada", "variant": "emphasis" },
+    { "id": "save-checklist", "from": "mechanic", "to": "checklist", "label": "BIEN / atención / urgente", "variant": "emphasis" },
+    { "id": "persist", "from": "checklist", "to": "records", "label": "guarda evidencia", "variant": "dashed", "role": "branch" },
+    { "id": "customer-decision", "from": "quote", "to": "customer", "label": "V1, V2… pendiente", "variant": "emphasis" },
+    { "id": "notify", "from": "records", "to": "pdf", "label": "PDF adjunto y aviso", "variant": "dashed", "role": "branch" }
+  ],
+  "cards": [
+    { "dot": "violet", "title": "Reglas de la fase", "items": ["El técnico termina diagnóstico solo con los nueve puntos guardados.", "Cada cotización conserva la versión y no borra su historial.", "Un fallo de correo se registra y no revierte la operación."] }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Flujo seguro de creación de órdenes con CSRF",
+    "subtitle": "El token enmascarado emitido por Spring Security protege las mutaciones.",
+    "output": ".archify/flujo-csrf-20261202-205000/flujo-csrf.html",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "column_fit": "spread",
+    "repository": {
+      "url": "https://github.com/zerobtq087/taller_mecanico_software.git",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "487bbd53fdb75b38883e2af7e8b82f7fcf8be8a0"
+    }
+  },
+  "participants": [
+    {
+      "id": "receptionist",
+      "type": "external",
+      "label": "Recepcionista",
+      "sublabel": "sesión autenticada"
+    },
+    {
+      "id": "vue",
+      "type": "frontend",
+      "label": "Vue / api.js",
+      "sublabel": "cliente HTTP con cookies",
+      "sources": [{"path": "frontend/src/services/api.js", "line": 1, "end_line": 20, "label": "request"}]
+    },
+    {
+      "id": "security",
+      "type": "security",
+      "label": "Spring Security",
+      "sublabel": "CSRF + JWT en cookie",
+      "sources": [{"path": "backend/src/main/java/com/taller/security/config/SecurityConfig.java", "line": 55, "end_line": 92, "label": "CSRF"}]
+    },
+    {
+      "id": "orders",
+      "type": "backend",
+      "label": "Órdenes API",
+      "sublabel": "POST multipart",
+      "sources": [{"path": "backend/src/main/java/com/taller/security/controller/ServiceOrderController.java", "line": 13, "end_line": 24, "label": "create"}]
+    }
+  ],
+  "messages": [
+    {"id": "open", "from": "receptionist", "to": "vue", "y": 170, "label": "crear orden", "variant": "default"},
+    {"id": "csrf", "from": "vue", "to": "security", "y": 205, "label": "GET /api/auth/csrf", "variant": "security"},
+    {"id": "masked", "from": "security", "to": "vue", "y": 240, "label": "token CSRF enmascarado", "variant": "return"},
+    {"id": "post", "from": "vue", "to": "security", "y": 280, "label": "POST orden + X-XSRF-TOKEN", "variant": "security", "note": "Cookies de sesión incluidas"},
+    {"id": "allowed", "from": "security", "to": "orders", "y": 320, "label": "CSRF y rol RECEPCIONISTA válidos", "variant": "emphasis"},
+    {"id": "created", "from": "orders", "to": "vue", "y": 360, "label": "201 orden creada o error de validación", "variant": "return"},
+    {"id": "feedback", "from": "vue", "to": "receptionist", "y": 400, "label": "resultado visible", "variant": "return"}
+  ],
+  "activations": [
+    {"participant": "vue", "from": 180, "to": 408, "type": "frontend"},
+    {"participant": "security", "from": 200, "to": 334, "type": "security"},
+    {"participant": "orders", "from": 315, "to": 370, "type": "backend"}
+  ],
+  "cards": [
+    {
+      "dot": "violet",
+      "title": "Corrección aplicada",
+      "items": [
+        "api.js conserva en memoria el token devuelto por /api/auth/csrf y lo renueva una vez ante 403.",
+        "El encabezado ya no usa el valor sin enmascarar de la cookie XSRF-TOKEN.",
+        "La sesión permanece en una cookie HttpOnly; no se expone el JWT."
+      ]
+    }
+  ]
+}

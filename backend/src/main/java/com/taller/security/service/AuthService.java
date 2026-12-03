@@ -33,6 +33,7 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final LoginAttemptService loginAttemptService;
+    private final MailNotificationService mailNotificationService;
     private final boolean exposeResetToken;
     private final SecureRandom secureRandom = new SecureRandom();
 
@@ -42,6 +43,7 @@ public class AuthService {
             AuthenticationManager authenticationManager,
             JwtService jwtService,
             LoginAttemptService loginAttemptService,
+            MailNotificationService mailNotificationService,
             @org.springframework.beans.factory.annotation.Value("${app.security.expose-reset-token:false}") boolean exposeResetToken
     ) {
         this.userRepository = userRepository;
@@ -49,6 +51,7 @@ public class AuthService {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.loginAttemptService = loginAttemptService;
+        this.mailNotificationService = mailNotificationService;
         this.exposeResetToken = exposeResetToken;
     }
 
@@ -69,7 +72,8 @@ public class AuthService {
         return toResponse(user);
     }
 
-    public AuthDtos.AuthResponse login(AuthDtos.LoginRequest request) {
+    @Transactional
+    public AuthDtos.LoginStartResponse login(AuthDtos.LoginRequest request) {
         String email = request.email().trim().toLowerCase();
         loginAttemptService.assertAllowed(email);
         Authentication auth;
@@ -79,9 +83,41 @@ public class AuthService {
             loginAttemptService.registerFailure(email);
             throw new org.springframework.security.authentication.BadCredentialsException("Correo o contraseña inválidos");
         }
-        loginAttemptService.clear(email);
         User user = userRepository.findByEmail(auth.getName()).orElseThrow();
+        issueVerificationCode(user);
+        return new AuthDtos.LoginStartResponse("Revisa tu correo e ingresa el código de 6 dígitos.", true);
+    }
+
+    @Transactional
+    public AuthDtos.AuthResponse verifyLogin(AuthDtos.LoginVerificationRequest request) {
+        String email = request.email().trim().toLowerCase();
+        loginAttemptService.assertAllowed(email);
+        User user = userRepository.findByEmail(email).orElseThrow(() -> new org.springframework.security.authentication.BadCredentialsException("Código inválido"));
+        if (user.getLoginVerificationExpiresAt() == null || user.getLoginVerificationExpiresAt().isBefore(Instant.now())
+                || user.getLoginVerificationCode() == null) {
+            throw new IllegalArgumentException("El código expiró. Solicita uno nuevo.");
+        }
+        if (user.getLoginVerificationAttempts() >= 5 || !passwordEncoder.matches(request.code(), user.getLoginVerificationCode())) {
+            user.setLoginVerificationAttempts(user.getLoginVerificationAttempts() + 1);
+            loginAttemptService.registerFailure(email);
+            throw new org.springframework.security.authentication.BadCredentialsException("Código inválido");
+        }
+        user.setLoginVerificationCode(null); user.setLoginVerificationExpiresAt(null); user.setLoginVerificationAttempts(0); user.setLoginVerificationResends(0);
+        loginAttemptService.clear(email);
         return new AuthDtos.AuthResponse(jwtService.generate(user), toResponse(user));
+    }
+
+    @Transactional
+    public AuthDtos.LoginStartResponse resendVerificationCode(String rawEmail) {
+        String email = rawEmail.trim().toLowerCase();
+        User user = userRepository.findByEmail(email).orElseThrow(() -> new IllegalArgumentException("No hay una verificación pendiente"));
+        if (user.getLoginVerificationCode() == null || user.getLoginVerificationExpiresAt() == null || user.getLoginVerificationExpiresAt().isBefore(Instant.now())) {
+            throw new IllegalArgumentException("Inicia sesión nuevamente para solicitar un código.");
+        }
+        if (user.getLoginVerificationResends() >= 3) throw new IllegalArgumentException("Alcanzaste el límite de reenvíos. Intenta más tarde.");
+        issueVerificationCode(user);
+        user.setLoginVerificationResends(user.getLoginVerificationResends() + 1);
+        return new AuthDtos.LoginStartResponse("Enviamos un código nuevo a tu correo.", true);
     }
 
     @Transactional(readOnly = true)
@@ -175,6 +211,16 @@ public class AuthService {
         byte[] bytes = new byte[48];
         secureRandom.nextBytes(bytes);
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    }
+
+    private void issueVerificationCode(User user) {
+        String code = String.format("%06d", secureRandom.nextInt(1_000_000));
+        user.setLoginVerificationCode(passwordEncoder.encode(code));
+        user.setLoginVerificationExpiresAt(Instant.now().plusSeconds(10 * 60));
+        user.setLoginVerificationAttempts(0);
+        user.setLoginVerificationSentAt(Instant.now());
+        if (user.getLoginVerificationResends() == null) user.setLoginVerificationResends(0);
+        mailNotificationService.sendVerificationCode(user.getEmail(), code);
     }
 
     private Set<Role> resolveAllowedRoles(Set<Role> requestedRoles, Authentication actor) {

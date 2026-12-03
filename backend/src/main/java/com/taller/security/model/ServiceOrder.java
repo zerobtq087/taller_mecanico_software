@@ -93,6 +93,9 @@ public class ServiceOrder {
     @Column(length = 1200)
     private String generalNotes;
 
+    @Column(length = 1600)
+    private String diagnosisSummary;
+
     private Instant estimatedDeliveryAt;
 
     private Instant deliveredAt;
@@ -156,6 +159,8 @@ public class ServiceOrder {
     public void setBelongings(String belongings) { this.belongings = belongings; }
     public String getGeneralNotes() { return generalNotes; }
     public void setGeneralNotes(String generalNotes) { this.generalNotes = generalNotes; }
+    public String getDiagnosisSummary() { return diagnosisSummary; }
+    public void setDiagnosisSummary(String diagnosisSummary) { this.diagnosisSummary = diagnosisSummary; }
     public Instant getEstimatedDeliveryAt() { return estimatedDeliveryAt; }
     public void setEstimatedDeliveryAt(Instant estimatedDeliveryAt) { this.estimatedDeliveryAt = estimatedDeliveryAt; }
     public Instant getDeliveredAt() { return deliveredAt; }

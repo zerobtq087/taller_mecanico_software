@@ -68,6 +68,10 @@ docker volume create mysql-data
 docker compose --env-file .env up -d
 ```
 
+El mismo comando inicia **Mailpit**. Abre [http://localhost:8025](http://localhost:8025) para consultar los correos de desarrollo y sus PDF adjuntos. La aplicación usa `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SMTP_AUTH`, `MAIL_SMTP_STARTTLS`, `MAIL_FROM` y `MAIL_WORKSHOP_NAME`; para un proveedor real reemplaza esos valores en `.env` (por ejemplo, host/puerto/usuario SMTP de Brevo, Resend o Gmail) sin cambiar código. Nunca subas `.env`.
+
+Al iniciar sesión se valida correo y contraseña y se envía un código de seis dígitos. El código vence en 10 minutos, se usa una sola vez y permite hasta tres reenvíos; los errores se contabilizan con el bloqueo temporal existente.
+
 El contenedor carga automaticamente:
 
 - `database/schema.sql`: estructura de tablas.

@@ -10,6 +10,7 @@ import com.taller.security.model.Customer;
 import com.taller.security.model.StatusCatalog;
 import com.taller.security.model.CustomerWorkshop;
 import com.taller.security.model.User;
+import com.taller.security.model.Role;
 import com.taller.security.model.Workshop;
 import com.taller.security.repository.CustomerRepository;
 import com.taller.security.repository.CustomerWorkshopRepository;
@@ -22,11 +23,13 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.security.SecureRandom;
 import java.util.stream.Collectors;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -38,6 +41,9 @@ public class CustomerService {
     private final FileStorageService fileStorageService;
     private final StatusCatalogService statusCatalogService;
     private final VehicleRepository vehicleRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final MailNotificationService mailNotificationService;
+    private final SecureRandom secureRandom = new SecureRandom();
 
     public CustomerService(
             CustomerRepository customerRepository,
@@ -46,7 +52,9 @@ public class CustomerService {
             WorkshopService workshopService,
             FileStorageService fileStorageService,
             StatusCatalogService statusCatalogService,
-            VehicleRepository vehicleRepository
+            VehicleRepository vehicleRepository,
+            PasswordEncoder passwordEncoder,
+            MailNotificationService mailNotificationService
     ) {
         this.customerRepository = customerRepository;
         this.customerWorkshopRepository = customerWorkshopRepository;
@@ -55,6 +63,8 @@ public class CustomerService {
         this.fileStorageService = fileStorageService;
         this.statusCatalogService = statusCatalogService;
         this.vehicleRepository = vehicleRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.mailNotificationService = mailNotificationService;
     }
 
     /**
@@ -82,6 +92,9 @@ public class CustomerService {
         applyCustomerData(customer, normalized);
         Customer saved = customerRepository.save(customer);
         registerVisit(saved, workshop, createdBy);
+        if (request.createPortalAccount() && saved.getPortalUser() == null) {
+            createPortalAccount(saved);
+        }
         return toResponse(saved, existingCustomer);
     }
 
@@ -193,6 +206,29 @@ public class CustomerService {
                 .ifPresent(other -> { throw new IllegalArgumentException("La cuenta ya esta vinculada a otro cliente"); });
         customer.setPortalUser(portalUser);
         return toResponse(customer, false);
+    }
+
+    /** Crea una cuenta CLIENTE temporal y comunica sus credenciales por correo. */
+    private void createPortalAccount(Customer customer) {
+        String email = customer.getEmail().trim().toLowerCase();
+        if (userRepository.existsByEmail(email)) {
+            throw new IllegalArgumentException("Ya existe una cuenta con el correo del cliente; vincúlala desde Acceso del cliente");
+        }
+        String temporaryPassword = temporaryPassword();
+        User portalUser = new User();
+        portalUser.setName(buildFullName(customer));
+        portalUser.setEmail(email);
+        portalUser.setPasswordHash(passwordEncoder.encode(temporaryPassword));
+        portalUser.setPasswordChangedAt(Instant.now());
+        portalUser.setRoles(java.util.EnumSet.of(Role.CLIENTE));
+        customer.setPortalUser(userRepository.save(portalUser));
+        mailNotificationService.send(email, "Acceso a tu portal del taller", "Hola " + buildFullName(customer)
+                + ", creamos tu acceso al portal. Correo: " + email + ". Contraseña temporal: " + temporaryPassword
+                + ". Al ingresar recibirás un código de verificación.", List.of());
+    }
+
+    private String temporaryPassword() {
+        return "Tmp" + (100000 + secureRandom.nextInt(900000)) + "!Taller";
     }
 
     /**

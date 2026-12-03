@@ -5,6 +5,8 @@ import com.taller.security.dto.ServiceOrderDtos.FaultResponse;
 import com.taller.security.dto.ServiceOrderDtos.ServiceOrderResponse;
 import com.taller.security.dto.ServiceOrderDtos.UpdateFaultRequest;
 import com.taller.security.dto.ServiceOrderDtos.UpdateServiceOrderStatusRequest;
+import com.taller.security.dto.ServiceOrderDtos.SaveInspectionRequest;
+import com.taller.security.dto.ServiceOrderDtos.InspectionResponse;
 import com.taller.security.facade.ServiceOrderFacade;
 import jakarta.validation.Valid;
 import java.security.Principal;
@@ -13,9 +15,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.http.MediaType;
 
 @RestController
 @RequestMapping("/api/tecnico/ordenes")
@@ -57,5 +63,15 @@ public class TechnicianOrderController {
             Principal principal
     ) {
         return serviceOrderFacade.updateFault(orderId, faultId, request, principal.getName());
+    }
+
+    @PutMapping("/{orderId}/checklist")
+    public ServiceOrderResponse saveChecklist(@PathVariable Long orderId, @Valid @RequestBody SaveInspectionRequest request, Principal principal) {
+        return serviceOrderFacade.saveInspection(orderId, request, principal.getName());
+    }
+
+    @PostMapping(path = "/{orderId}/checklist/{code}/foto", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public InspectionResponse addChecklistPhoto(@PathVariable Long orderId, @PathVariable String code, @RequestPart("photo") MultipartFile photo, Principal principal) {
+        return serviceOrderFacade.addInspectionPhoto(orderId, code, photo, principal.getName());
     }
 }

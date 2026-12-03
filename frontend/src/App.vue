@@ -51,9 +51,11 @@
                   type="password"
                   prepend-inner-icon="mdi-lock"
                 />
+                <v-text-field v-if="loginStep === 'verify'" v-model="loginForm.code" label="Código de 6 dígitos" inputmode="numeric" maxlength="6" prepend-inner-icon="mdi-shield-key" />
                 <v-btn block size="large" color="primary" type="submit" :loading="loading">
-                  Entrar al taller
+                  {{ loginStep === 'verify' ? 'Verificar y entrar' : 'Entrar al taller' }}
                 </v-btn>
+                <v-btn v-if="loginStep === 'verify'" block variant="text" class="mt-2" :loading="loading" @click="resendLoginCode">Reenviar código</v-btn>
               </v-form>
             </v-window-item>
 
@@ -229,7 +231,8 @@ const user = ref(getStoredUser())
 
 const isLightTheme = computed(() => theme.global.name.value === 'tallerLight')
 
-const loginForm = reactive({ email: '', password: '' })
+const loginForm = reactive({ email: '', password: '', code: '' })
+const loginStep = ref('password')
 const forgotForm = reactive({ email: '' })
 const resetForm = reactive({ token: '', newPassword: '' })
 const passwordForm = reactive({ currentPassword: '', newPassword: '' })
@@ -350,14 +353,26 @@ function getStoredUser() {
 function login() {
   run(
     async () => {
-      setSession(await workshopFacade.auth.login(loginForm))
-      notice.value = 'Sesion iniciada de forma segura.'
+      if (loginStep.value === 'password') {
+        const response = await workshopFacade.auth.login({ email: loginForm.email, password: loginForm.password })
+        loginStep.value = 'verify'
+        notice.value = response.message
+        return
+      }
+      setSession(await workshopFacade.auth.verifyLogin({ email: loginForm.email, code: loginForm.code }))
+      loginForm.code = ''
+      loginStep.value = 'password'
+      notice.value = 'Sesión iniciada de forma segura.'
       workspaceMode.value = 'dashboard'
     },
     (error) => {
       notice.value = error.message
     },
   )
+}
+
+function resendLoginCode() {
+  run(async () => { const response = await workshopFacade.auth.resendLoginCode(loginForm.email); notice.value = response.message }, (error) => { notice.value = error.message })
 }
 
 function forgotPassword() {

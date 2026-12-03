@@ -5,6 +5,8 @@ export const workshopFacade = {
     login(payload) {
       return api.login(payload)
     },
+    verifyLogin(payload) { return api.verifyLogin(payload) },
+    resendLoginCode(email) { return api.resendLoginCode(email) },
     logout() {
       return api.logout()
     },
@@ -106,6 +108,8 @@ export const workshopFacade = {
     updateStatus(id, payload) { return api.updateTechnicianOrderStatus(id, payload) },
     addFault(id, payload) { return api.addTechnicianFault(id, payload) },
     updateFault(orderId, faultId, payload) { return api.updateTechnicianFault(orderId, faultId, payload) },
+    saveChecklist(orderId, payload) { return api.saveTechnicianChecklist(orderId, payload) },
+    uploadChecklistPhoto(orderId, code, photo) { return api.uploadTechnicianChecklistPhoto(orderId, code, photo) },
     clientList() { return api.listClientOrders() },
     clientApproveQuote(id) { return api.approveClientServiceQuote(id) },
     clientRejectQuote(id, reason) { return api.rejectClientServiceQuote(id, reason) },

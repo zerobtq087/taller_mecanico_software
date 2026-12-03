@@ -36,13 +36,23 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthDtos.AuthResponse> login(
+    public ResponseEntity<AuthDtos.LoginStartResponse> login(
             @Valid @RequestBody AuthDtos.LoginRequest request,
             HttpServletResponse response
     ) {
-        AuthDtos.AuthResponse authenticated = authFacade.login(request);
+        return ResponseEntity.ok(authFacade.login(request));
+    }
+
+    @PostMapping("/login/verify")
+    public ResponseEntity<AuthDtos.AuthResponse> verifyLogin(@Valid @RequestBody AuthDtos.LoginVerificationRequest request, HttpServletResponse response) {
+        AuthDtos.AuthResponse authenticated = authFacade.verifyLogin(request);
         response.addHeader(HttpHeaders.SET_COOKIE, sessionCookie(authenticated.token()).toString());
         return ResponseEntity.ok(new AuthDtos.AuthResponse(null, authenticated.user()));
+    }
+
+    @PostMapping("/login/resend")
+    public ResponseEntity<AuthDtos.LoginStartResponse> resendLoginCode(@RequestBody java.util.Map<String, String> request) {
+        return ResponseEntity.ok(authFacade.resendVerificationCode(request.getOrDefault("email", "")));
     }
 
     @PostMapping("/forgot-password")

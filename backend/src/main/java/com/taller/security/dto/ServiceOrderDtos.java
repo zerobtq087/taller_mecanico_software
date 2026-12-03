@@ -2,6 +2,7 @@ package com.taller.security.dto;
 
 import com.taller.security.model.ServiceFaultStatus;
 import com.taller.security.model.ServiceOrderStatus;
+import com.taller.security.model.InspectionResult;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
@@ -20,6 +21,9 @@ public final class ServiceOrderDtos {
     public record QuoteLineRequest(@NotBlank @Pattern(regexp = "PIEZA|MANO_OBRA|TRABAJO_EXTRA") String lineType, @NotBlank @Size(max = 300) String description, @NotNull @DecimalMin("0.01") BigDecimal quantity, @NotNull @DecimalMin("0.00") BigDecimal unitPrice, @DecimalMin("0.00") BigDecimal laborUnitPrice, @Pattern(regexp = "TALLER|CLIENTE") String providedBy) { }
     public record CreateQuoteRequest(@NotNull Instant validUntil, @NotEmpty @Valid List<QuoteLineRequest> lines) { }
     public record RejectQuoteRequest(@NotBlank @Size(max = 600) String reason) { }
+    public record QuoteDecisionRequest(@Size(max = 600) String reason, @Pattern(regexp = "PORTAL|TELEFONO|PRESENCIAL") String channel) { }
+    public record InspectionRequest(@NotBlank @Pattern(regexp = "FRENOS|BOLSAS_AIRE|ACEITE_LIQUIDOS|LUCES|LLANTAS_ROTACION|FILTRO_AIRE|BATERIA|SUSPENSION|OTROS") String code, @NotNull InspectionResult result, @Size(max = 1000) String comment) { }
+    public record SaveInspectionRequest(@NotEmpty @Valid List<InspectionRequest> items, @Size(max = 1600) String generalFindings) { }
     public record UpdateServiceOrderStatusRequest(@NotNull ServiceOrderStatus status) { }
     public record CreateFaultRequest(@NotBlank @Size(max = 500) String description) { }
     public record UpdateFaultRequest(@Size(max = 1000) String diagnosis, @NotNull ServiceFaultStatus status) { }
@@ -29,6 +33,7 @@ public final class ServiceOrderDtos {
     public record PhotoResponse(Long id, String photoPath, String uploadedByName, Instant createdAt) { }
     public record HistoryResponse(Long id, String action, String detail, String performedByName, Instant performedAt) { }
     public record QuoteLineResponse(Long id, String lineType, String description, String providedBy, BigDecimal quantity, BigDecimal unitPrice, BigDecimal laborUnitPrice, BigDecimal lineTotal) { }
-    public record QuoteResponse(Long id, String folio, Integer versionNumber, String status, String decisionReason, Instant decidedAt, String decidedByName, Instant validUntil, BigDecimal subtotal, BigDecimal tax, BigDecimal total, Instant createdAt, List<QuoteLineResponse> lines) { }
-    public record ServiceOrderResponse(Long id, String folio, Long customerId, String customerName, String customerPhone, String customerEmail, Long vehicleId, String vehicleLabel, String vehicleVin, String vehicleColor, Integer vehicleYear, String vehicleVersion, String vehiclePlate, Long workshopId, String workshopName, String workshopLegalName, String workshopRfc, String workshopStreet, String workshopNeighborhood, String workshopMunicipality, String workshopState, String workshopPostalCode, String workshopPhone, String workshopEmail, Long mechanicUserId, String mechanicName, String createdByName, String reportedIssue, String serviceType, String priority, Integer receivedMileage, String fuelLevel, boolean hasJack, boolean hasSpareTire, boolean damageDents, boolean damageScratches, boolean damageBrokenGlass, boolean damageDamagedHeadlight, boolean damageOther, String damageDetails, String workDescription, String belongings, String generalNotes, Instant estimatedDeliveryAt, Instant deliveredAt, ServiceOrderStatus status, Instant openedAt, Instant updatedAt, Instant closedAt, List<WorkResponse> works, List<PartResponse> parts, List<PhotoResponse> photos, List<FaultResponse> faults, List<QuoteResponse> quotes) { }
+    public record QuoteResponse(Long id, String folio, Integer versionNumber, String status, String decisionReason, String decisionChannel, Instant decidedAt, String decidedByName, Instant validUntil, BigDecimal subtotal, BigDecimal tax, BigDecimal total, Instant createdAt, List<QuoteLineResponse> lines) { }
+    public record InspectionResponse(Long id, String code, InspectionResult result, String comment, String photoPath, Instant updatedAt) { }
+    public record ServiceOrderResponse(Long id, String folio, Long customerId, String customerName, String customerPhone, String customerEmail, Long vehicleId, String vehicleLabel, String vehicleVin, String vehicleColor, Integer vehicleYear, String vehicleVersion, String vehiclePlate, Long workshopId, String workshopName, String workshopLegalName, String workshopRfc, String workshopStreet, String workshopNeighborhood, String workshopMunicipality, String workshopState, String workshopPostalCode, String workshopPhone, String workshopEmail, Long mechanicUserId, String mechanicName, String createdByName, String reportedIssue, String serviceType, String priority, Integer receivedMileage, String fuelLevel, boolean hasJack, boolean hasSpareTire, boolean damageDents, boolean damageScratches, boolean damageBrokenGlass, boolean damageDamagedHeadlight, boolean damageOther, String damageDetails, String workDescription, String belongings, String generalNotes, String diagnosisSummary, Instant estimatedDeliveryAt, Instant deliveredAt, ServiceOrderStatus status, Instant openedAt, Instant updatedAt, Instant closedAt, List<WorkResponse> works, List<PartResponse> parts, List<PhotoResponse> photos, List<FaultResponse> faults, List<InspectionResponse> inspections, List<QuoteResponse> quotes) { }
 }

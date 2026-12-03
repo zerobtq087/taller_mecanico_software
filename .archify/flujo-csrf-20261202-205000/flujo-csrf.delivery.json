@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "3f9d93c1-1dfa-4e2c-a691-d35b65428f3b",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "/home/david/Documentos/ChatGPT/taller/.archify/flujo-csrf-20261202-205000/candidate.json",
+  "output": "/home/david/Documentos/ChatGPT/taller/.archify/flujo-csrf-20261202-205000/flujo-csrf.html",
+  "specification": {
+    "sha256": "9af422c1264110a1f55361c6b52aa75f121426a15a9d729fed51957bf211ebf4",
+    "bytes": 3139
+  },
+  "artifact": {
+    "sha256": "97bf09c16d78c0f47d16329959791e961b229dba50695fff1c698b156f5200cc",
+    "bytes": 752646
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "workflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "/home/david/Documentos/ChatGPT/taller/.archify/ordenes-evidencia-cotizacion-20261202-215500/candidate.json",
+    "sha256": "d7c00f20dc7f7f60759487eb59cf7321dd1ac15ac0c98eda84a1189e52fa74a0",
+    "bytes": 4179
+  },
+  "artifact": {
+    "path": "/home/david/Documentos/ChatGPT/taller/.archify/ordenes-evidencia-cotizacion-20261202-215500/ordenes-evidencia-cotizacion.html",
+    "sha256": "9dd6f2de55de7675d48c3f542e47518ceed75aca734009c7cef7060fd8f74b47",
+    "bytes": 759114
+  },
+  "gates": {
+    "validate": "not-run",
+    "deliver": "fail",
+    "check": "not-run",
+    "browser-check": "not-run"
+  },
+  "failedStage": "deliver",
+  "diagnostics": [
+    {
+      "code": "finalize/stage-failure",
+      "severity": "error",
+      "message": "The deliver stage did not complete successfully.",
+      "subject": {
+        "stage": "deliver"
+      },
+      "evidence": {
+        "exitCode": 1,
+        "reason": "Command failed: /usr/bin/node /home/david/.agents/skills/archify/bin/archify.mjs deliver workflow /home/david/Documentos/ChatGPT/taller/.archify/ordenes-evidencia-cotizacion-20261202-215500/candidate.json /home/david/Documentos/ChatGPT/taller/.archify/ordenes-evidencia-cotizacion-20261202-215500/ordenes-evidencia-cotizacion.html --quality showcase --repo-root /home/david/Documentos/ChatGPT/taller --json\n"
+      },
+      "supportedFixes": [
+        "use the compact finalize summary to repair the named subject in place, then rerun finalize once"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/home/david/Documentos/ChatGPT/taller/.archify/ordenes-evidencia-cotizacion-20261202-215500/ordenes-evidencia-cotizacion.finalize.json",
+    "summaryReceipt": "/home/david/Documentos/ChatGPT/taller/.archify/ordenes-evidencia-cotizacion-20261202-215500/ordenes-evidencia-cotizacion.finalize-summary.json"
+  },
+  "update": {
+    "status": "unavailable",
+    "installedVersion": null,
+    "availableVersion": null,
+    "releaseNotes": null,
+    "checkedAt": null,
+    "source": null,
+    "noticeRequired": false,
+    "noticeText": null,
+    "reason": "check-failed"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 517
+}

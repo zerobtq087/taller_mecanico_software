@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "1c42c464-d4ed-4b90-9301-218d9ae2a02a",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "/home/david/Documentos/ChatGPT/taller/.archify/fase06-diagnostico-cotizacion-2fa/candidate.json",
+  "output": "/home/david/Documentos/ChatGPT/taller/.archify/fase06-diagnostico-cotizacion-2fa/fase06-diagnostico-cotizacion-2fa.html",
+  "specification": {
+    "sha256": "0d7c6c2b9d7144dabef2d9ba943656739b95f355f27e3f443c3070b7e716b1e8",
+    "bytes": 3624
+  },
+  "artifact": {
+    "sha256": "46ec20ad549c1c2a492475d6e583ec902e9d533faba09987d7680e68e95f1f7f",
+    "bytes": 760373
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "1879cf71-0cb6-4bec-b5bd-f4e84b0594bc",
+  "status": "failed",
+  "command": "deliver",
+  "stage": "check",
+  "input": "/home/david/Documentos/ChatGPT/taller/.archify/ordenes-evidencia-cotizacion-20261202-215500/candidate.json",
+  "output": "/home/david/Documentos/ChatGPT/taller/.archify/ordenes-evidencia-cotizacion-20261202-215500/ordenes-evidencia-cotizacion.html",
+  "artifact": {
+    "sha256": "9dd6f2de55de7675d48c3f542e47518ceed75aca734009c7cef7060fd8f74b47",
+    "bytes": 759114
+  },
+  "error": "Final artifact check failed; the previous artifact was preserved."
+}

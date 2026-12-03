@@ -9,6 +9,7 @@ import com.taller.security.model.ServiceOrder;
 import com.taller.security.repository.CustomerRepository;
 import com.taller.security.repository.ServiceOrderFaultRepository;
 import com.taller.security.repository.ServiceOrderHistoryRepository;
+import com.taller.security.repository.ServiceOrderInspectionRepository;
 import com.taller.security.repository.ServiceOrderPartRepository;
 import com.taller.security.repository.ServiceOrderPhotoRepository;
 import com.taller.security.repository.ServiceOrderRepository;
@@ -41,6 +42,7 @@ class ServiceOrderServiceTest {
                 mock(ServiceOrderPartRepository.class),
                 mock(ServiceOrderPhotoRepository.class),
                 mock(ServiceOrderHistoryRepository.class),
+                mock(ServiceOrderInspectionRepository.class),
                 mock(ServiceQuoteRepository.class),
                 mock(ServiceQuoteLineRepository.class),
                 mock(CustomerRepository.class),

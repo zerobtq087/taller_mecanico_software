@@ -18,6 +18,7 @@ public class ServiceQuote {
     @Column(nullable = false, precision = 12, scale = 2) private BigDecimal total;
     @Column(nullable = false, length = 20) private String status = "PENDIENTE";
     @Column(length = 600) private String decisionReason;
+    @Column(length = 20) private String decisionChannel;
     private Instant decidedAt;
     @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "decided_by_user_id") private User decidedBy;
     @Column(nullable = false, updatable = false) private Instant createdAt = Instant.now();
@@ -42,6 +43,8 @@ public class ServiceQuote {
     public void setStatus(String status) { this.status = status; }
     public String getDecisionReason() { return decisionReason; }
     public void setDecisionReason(String decisionReason) { this.decisionReason = decisionReason; }
+    public String getDecisionChannel() { return decisionChannel; }
+    public void setDecisionChannel(String decisionChannel) { this.decisionChannel = decisionChannel; }
     public Instant getDecidedAt() { return decidedAt; }
     public void setDecidedAt(Instant decidedAt) { this.decidedAt = decidedAt; }
     public User getDecidedBy() { return decidedBy; }
