@@ -163,6 +163,16 @@
                   <v-icon :icon="item.icon" size="26" color="secondary" />
                   <strong>{{ item.title }}</strong>
                   <span>{{ item.text }}</span>
+                  <v-btn
+                    v-if="item.action"
+                    size="small"
+                    color="primary"
+                    variant="tonal"
+                    class="mt-3 align-self-start"
+                    @click="workspaceMode = item.action"
+                  >
+                    {{ item.actionLabel }}
+                  </v-btn>
                 </v-card>
               </div>
             </v-window-item>
@@ -249,6 +259,7 @@ const metrics = [
 ]
 
 const rolePanels = computed(() => [
+  ...(hasRole('GERENTE') ? [{ icon: 'mdi-account-cog', title: 'Administración de usuarios', text: 'Da de alta, modifica roles, activa cuentas y restablece contraseñas.', action: 'users', actionLabel: 'Administrar usuarios' }] : []),
   { icon: 'mdi-view-dashboard', title: 'Gerencia', text: 'Talleres, usuarios, clientes y suspension global.' },
   { icon: 'mdi-calendar-check', title: 'Secretaria', text: 'Alta de clientes y visitas por sucursal.' },
   { icon: 'mdi-tools', title: 'Mecanicos', text: 'Base lista para diagnosticos, refacciones y avances.' },
@@ -266,7 +277,7 @@ const navItems = computed(() => [
   ...(canManageCustomers.value ? [
     { value: 'customers', label: 'Clientes', icon: 'mdi-account-group' },
     { value: 'vehicle-lookup', label: 'Consultar vehículos', icon: 'mdi-car-search' },
-    { value: 'users', label: 'Usuarios', icon: 'mdi-account-key' },
+    { value: 'users', label: hasRole('GERENTE') ? 'Administrar usuarios' : 'Usuarios', icon: 'mdi-account-key' },
   ] : []),
   ...(canOperateOrders.value ? [{ value: 'orders', label: 'Órdenes', icon: 'mdi-clipboard-text' }] : []),
   ...(isTechnician.value ? [{ value: 'technician', label: 'Mis órdenes', icon: 'mdi-tools' }] : []),
